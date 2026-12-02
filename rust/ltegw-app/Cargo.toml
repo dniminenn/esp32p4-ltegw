@@ -1,0 +1,18 @@
+[package]
+name = "ltegw-app"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+ltegw-core = { path = "../ltegw-core" }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+
+# Kept out of the parent rust/ workspace.
+[workspace]

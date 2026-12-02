@@ -1,0 +1,21 @@
+[package]
+name = "ltegw-wg"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+ltegw-aead = { path = "../ltegw-aead" }
+x25519-dalek = { version = "=3.0.0", default-features = false, features = ["zeroize", "static_secrets"] }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["zeroize"] }
+blake2 = { version = "=0.11.0", default-features = false, features = ["zeroize"] }
+zeroize = { version = "=1.9.2", default-features = false }
+subtle = { version = "=2.6.1", default-features = false }
+
+[dev-dependencies]
+# The test responder's HMAC, independent of the hand-written one in src/crypto.rs.
+hmac = { version = "=0.13.0", default-features = false }
+
+# Kept out of the parent rust/ workspace.
+[workspace]

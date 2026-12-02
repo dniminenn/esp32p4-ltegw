@@ -1,0 +1,17 @@
+menu "LTE gateway"
+
+config LTEGW_RUST_GATEWAY_STACK
+    int "Stack of the Rust gateway task, in bytes"
+    default 286720
+    help
+        All of the gateway's state lives on this stack (about 227 KB, rust/ltegw-fw/src/gateway.rs Mem). Check the
+        "gateway running" line of /log before making it smaller.
+
+config LTEGW_RUST_WORKER_STACK
+    int "Stack of the Rust cipher worker task, in bytes"
+    default 12288
+    help
+        The worker's two 1512-byte messages and one cipher step (rust/ltegw-fw/src/worker.rs): about 6 KB
+        at most, which leaves 6 KB free. Check lte_gw_worker_stack_free_min_bytes on /metrics before making it smaller.
+
+endmenu

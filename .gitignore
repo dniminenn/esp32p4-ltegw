@@ -1,0 +1,16 @@
+/build/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
+/test/host/build/
+/settings.csv
+*.key
+*.bin
+__pycache__/
+*.pyc
+*~
+*.swp
+/test/host/corpus/
+/rust/*/target/
+/rust/build/
+/settings-override.txt

@@ -1,0 +1,10 @@
+[package]
+name = "ltegw-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+# The C ABI of test/host/include, for the C host tests in test/host. Never enable it in the firmware.
+c-abi = []

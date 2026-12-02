@@ -1,0 +1,24 @@
+[package]
+name = "ltegw-sig"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+sha2 = { version = "=0.11.3", default-features = false }
+
+[features]
+# Exposes the modular exponentiation to examples/modexp.rs, which tests/check_modexp.py compares with Python.
+internals = []
+
+[[example]]
+name = "modexp"
+required-features = ["internals"]
+
+# The firmware builds this crate with ltegw-fw's profile; this one only affects host tests and timing.
+[profile.release]
+opt-level = 2
+
+# Its own workspace: rust/Cargo.toml does not list it.
+[workspace]

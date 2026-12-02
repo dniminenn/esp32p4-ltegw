@@ -1,0 +1,21 @@
+[workspace]
+members = ["ltegw-core"]
+resolver = "3"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+
+# The C host tests and fuzzers link this profile: an overflow or a failed debug assertion aborts the test.
+[profile.hosttest]
+inherits = "release"
+opt-level = 2
+lto = false
+debug = true
+overflow-checks = true
+debug-assertions = true

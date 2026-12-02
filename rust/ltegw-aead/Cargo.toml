@@ -1,0 +1,27 @@
+[package]
+name = "ltegw-aead"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+# For processors that read and write a word at any address at full speed, when the compiler has been told so
+# (`-C target-feature=+unaligned-scalar-mem` for RISC-V): packet data is then taken in place, a word at a time.
+# Without it each 64-byte block is copied to an aligned buffer and back.
+unaligned = []
+
+[dependencies]
+
+[dev-dependencies]
+# The reference the tests compare against, at the versions rust/ltegw-wg uses.
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["zeroize"] }
+chacha20 = { version = "=0.10.2", default-features = false, features = ["cipher"] }
+poly1305 = { version = "=0.9.1", default-features = false }
+
+# The firmware builds this crate with ltegw-fw's profile; this one only affects host tests.
+[profile.release]
+opt-level = 2
+
+# Its own workspace: rust/Cargo.toml does not list it.
+[workspace]

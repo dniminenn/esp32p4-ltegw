@@ -1,0 +1,60 @@
+[package]
+name = "ltegw-fw"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# The staticlib is what the ESP-IDF build links; the rlib is for the host tests.
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+# "gateway" is the whole firmware and is on by default. Without it the library is only the self-test.
+[features]
+# The cipher takes packet data in place a word at a time. For a build whose compiler flags say the processor reads
+# words at any address at full speed, as the board's do (components/ltegw_rs/CMakeLists.txt).
+unaligned = ["ltegw-aead?/unaligned"]
+default = ["gateway"]
+gateway = [
+    "dep:ltegw-core",
+    "dep:ltegw-usb",
+    "dep:ltegw-aead",
+    "dep:ltegw-wg",
+    "dep:ltegw-ip",
+    "dep:ltegw-app",
+    "dep:ltegw-sig",
+]
+# Timing probes on /metrics (lte_gw_prof lines), off by default: `make build PROF=1`.
+prof = ["gateway"]
+
+[dependencies]
+ltegw-core = { path = "../ltegw-core", optional = true }
+ltegw-usb = { path = "../ltegw-usb", optional = true }
+ltegw-aead = { path = "../ltegw-aead", optional = true }
+ltegw-wg = { path = "../ltegw-wg", optional = true }
+ltegw-ip = { path = "../ltegw-ip", optional = true }
+ltegw-app = { path = "../ltegw-app", optional = true }
+ltegw-sig = { path = "../ltegw-sig", optional = true }
+
+# The tests' WireGuard responder and HTTP client, at the versions ltegw-wg and ltegw-ip already pin.
+[dev-dependencies]
+x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets"] }
+chacha20poly1305 = { version = "=0.11.0", default-features = false }
+blake2 = { version = "=0.11.0", default-features = false }
+hmac = { version = "=0.13.0", default-features = false }
+smoltcp = { version = "=0.14.0", default-features = false, features = [
+    "std",
+    "medium-ethernet",
+    "proto-ipv4",
+    "socket-tcp",
+] }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = true
+
+# Its own workspace: it is built for the chip, the core crate beside it also for the host.
+[workspace]

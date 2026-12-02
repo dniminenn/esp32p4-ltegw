@@ -1,0 +1,37 @@
+CONFIG_IDF_TARGET="esp32p4"
+# The board carries chip revision 1.x. Remove this line for revision 3 and later.
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+CONFIG_ETH_ENABLED=y
+CONFIG_ETH_USE_ESP32_EMAC=y
+# The driver's receive ring at its largest, one buffer per full frame: room for a burst of thirty frames before the
+# gateway task has to take them.
+CONFIG_ETH_DMA_BUFFER_SIZE=1536
+CONFIG_ETH_DMA_RX_BUFFER_NUM=32
+
+# Phone side: one device, no hubs, judged by its descriptors rather than its IDs.
+CONFIG_USB_HOST_HUBS_SUPPORTED=n
+CONFIG_USB_HOST_ENABLE_ENUM_FILTER_CALLBACK=n
+CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=256
+
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=20
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_COMPILER_STACK_CHECK_MODE_STRONG=y
+CONFIG_HEAP_POISONING_LIGHT=y
+
+# Network updates: only images signed with the owner's key are accepted, and a new image that does not prove itself
+# is rolled back by the bootloader. The image is signed by the Makefile, not by the build.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n

@@ -1,0 +1,31 @@
+[package]
+name = "ltegw-ip"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+smoltcp = { version = "=0.14.0", default-features = false, features = [
+    "medium-ethernet",
+    "proto-ipv4",
+    "socket-udp",
+    "socket-tcp",
+    "auto-icmp-echo-reply",
+] }
+
+# The tests and the interop harness only: a smoltcp peer, and TAP access for tests/interop.sh.
+[dev-dependencies]
+smoltcp = { version = "=0.14.0", default-features = false, features = [
+    "std",
+    "phy-tuntap_interface",
+] }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+
+# Its own workspace: rust/Cargo.toml does not list it.
+[workspace]

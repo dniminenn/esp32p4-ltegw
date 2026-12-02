@@ -1,0 +1,19 @@
+[package]
+name = "ltegw-usb"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+ltegw-core = { path = "../ltegw-core" }
+
+# The tests run with arithmetic checks on; the firmware's own profile decides for the firmware.
+[profile.release]
+panic = "abort"
+opt-level = "s"
+overflow-checks = true
+debug-assertions = true
+
+# Its own workspace: rust/Cargo.toml does not list it.
+[workspace]
