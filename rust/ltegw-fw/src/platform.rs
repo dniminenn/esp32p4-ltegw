@@ -117,6 +117,21 @@ pub trait Platform: UsbPort + Store + VectorUnit {
     /// One received frame into `out`; None when none is waiting.
     fn eth_rx(&mut self, out: &mut [u8]) -> Option<usize>;
     fn eth_tx(&mut self, frame: &[u8]) -> bool;
+    /// One frame from two adjacent pieces. Hardware can copy them straight into its DMA buffer.
+    fn eth_tx_parts(&mut self, head: &[u8], body: &[u8]) -> bool {
+        let mut frame = [0u8; crate::gateway::FRAME];
+        let Some(out) = head
+            .len()
+            .checked_add(body.len())
+            .and_then(|n| frame.get_mut(..n))
+        else {
+            return false;
+        };
+        let (h, b) = out.split_at_mut(head.len());
+        h.copy_from_slice(head);
+        b.copy_from_slice(body);
+        self.eth_tx(out)
+    }
     /// Frames the driver received that never reached the gateway (queue full or too long).
     fn eth_rx_dropped(&mut self) -> u32;
     /// Frames the Ethernet MAC discarded before any code saw them, because its receive ring was full.
@@ -125,7 +140,7 @@ pub trait Platform: UsbPort + Store + VectorUnit {
     /// fetches, core 1's fetches, core 0's data and core 1's data, in that order; 8 to 11 the second-level misses of
     /// the same four.
     fn cache_count(&mut self, which: u32) -> u64;
-    /// Frames waiting to be fetched with `eth_rx`.
+    /// A backlog hint: zero when no frame waits for `eth_rx`, nonzero otherwise. Not an exact count.
     fn eth_rx_pending(&mut self) -> usize;
 
     /// Installs the USB host library and registers the gateway as its client.

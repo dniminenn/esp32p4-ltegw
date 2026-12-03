@@ -69,6 +69,8 @@ int32_t shim_eth_start(uint32_t unused, uint8_t *mac, size_t cap);
 int32_t shim_eth_link(void);
 int32_t shim_eth_rx(uint32_t unused, uint8_t *out, size_t cap);
 int32_t shim_eth_tx(uint32_t unused, const uint8_t *frame, size_t len);
+// Reads both slices during the call only; copies their concatenation to DMA memory. Keeps no pointer.
+int32_t shim_eth_tx_parts(const uint8_t *head, size_t head_len, const uint8_t *body, size_t body_len);
 uint32_t shim_eth_rx_dropped(void);
 uint32_t shim_eth_rx_missed(void);
 uint64_t shim_cache_count(uint32_t which);
@@ -141,6 +143,11 @@ int32_t shim_worker_recv(uint32_t wait_ms, uint8_t *out, size_t cap);
 int32_t shim_worker_take(uint32_t wait_ms, uint8_t *out, size_t cap);
 int32_t shim_worker_give(uint32_t wait_ms, const uint8_t *msg, size_t len);
 // Least free stack the worker has had, in bytes; 0 without a worker.
+// Worker task only. 1 lends distinct input/output slots until finish; -1 discards a job after output timeout;
+// 0 lends nothing. The input stays unchanged, and no other task touches the unpublished output until finish.
+int32_t shim_worker_lease(const uint8_t **job, size_t *len, uint8_t **result, size_t *cap, uint32_t result_wait_ms);
+// Ends the lease, wipes its input and publishes len initialized output bytes (0 discards the result).
+void shim_worker_finish(size_t len);
 uint32_t shim_worker_stack_free(void);
 // The worker's one status word for the gateway (its vector unit test results), and the last one it gave.
 void shim_worker_note(uint32_t word);

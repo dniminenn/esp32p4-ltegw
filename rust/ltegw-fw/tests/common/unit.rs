@@ -59,6 +59,7 @@ pub struct FakeUnit {
     pub xor_calls: usize,
     /// One-call runs whose output was not at a 16-byte aligned address, which the board's unit refuses.
     pub xor_unaligned: usize,
+    pub xor_input_unaligned: usize,
 }
 
 impl Default for FakeUnit {
@@ -73,6 +74,7 @@ impl Default for FakeUnit {
             xor: Xor::Absent,
             xor_calls: 0,
             xor_unaligned: 0,
+            xor_input_unaligned: 0,
         }
     }
 }
@@ -141,6 +143,7 @@ impl VectorUnit for FakeUnit {
         let call = self.xor_calls;
         self.xor_calls += 1;
         self.xor_unaligned += usize::from(!(out.as_ptr() as usize).is_multiple_of(16));
+        self.xor_input_unaligned += usize::from(!(input.as_ptr() as usize).is_multiple_of(16));
         let n = out.len() / 64;
         let ks: Vec<[u32; 16]> = (0..n + 2)
             .map(|i| {

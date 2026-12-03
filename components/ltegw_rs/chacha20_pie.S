@@ -236,6 +236,7 @@ ltegw_chacha20_xor:
 	addi a3, a3, 1
 	beqz s11, 4f
 	bltz s11, 5f
+	beqz s8, 8f
 	// A data block: sixteen input bytes at a time, from two aligned blocks [Q], XORed and stored. The fifth
 	// aligned block is read without moving on: it is the next data block's first.
 	esp.movx.w.sar.bytes s8
@@ -256,6 +257,22 @@ ltegw_chacha20_xor:
 	esp.src.q q7, q5, q4
 	esp.xorq q3, q3, q7
 	esp.vst.128.ip q3, s1, 16
+	j 9f
+8:
+	// Aligned input needs neither a fifth load nor byte splices.
+	esp.vld.128.ip q4, s0, 16
+	esp.xorq q0, q0, q4
+	esp.vst.128.ip q0, s1, 16
+	esp.vld.128.ip q4, s0, 16
+	esp.xorq q1, q1, q4
+	esp.vst.128.ip q1, s1, 16
+	esp.vld.128.ip q4, s0, 16
+	esp.xorq q2, q2, q4
+	esp.vst.128.ip q2, s1, 16
+	esp.vld.128.ip q4, s0, 16
+	esp.xorq q3, q3, q4
+	esp.vst.128.ip q3, s1, 16
+9:
 	addi t1, t1, -1
 	bnez t1, 1b
 6:

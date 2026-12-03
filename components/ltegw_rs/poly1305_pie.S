@@ -21,10 +21,17 @@
 //   [S] The four esp.st.qacc stores write the eight lanes as eight little-endian 64-bit numbers, lanes 0 and 1 first.
 //   [X] esp.vmulas.u16.xacc qx, qy adds the eight lane products of qx and qy to XACC, which saturates at 2^40 - 1;
 //       the sums here stay below 2^25.
+//   [I] esp.vmulas.u16.xacc.ld.ip also loads sixteen bytes into qu and advances its address register. The
+//       pipeline uses those loads for the next data block, and for row8 after the last block's top products.
 //   [M] esp.movi.32.q q, r, k writes r into 32-bit lane k of q only.
 //   [L] esp.vld.128.ip and the stores ignore the low four address bits.
 //   [U] esp.ld.128.usar.ip q, r, 16 loads the aligned block r points into and sets SAR_BYTES to r's low four bits.
 //   [Q] esp.src.q qz, qx, qy gives the sixteen bytes that start SAR_BYTES bytes into qx and run on into qy.
+//   [A] Scalar lw supports unaligned internal-memory addresses. The carry pass reads a word at byte 2 of each
+//       odd 64-bit lane; [W] makes this exactly that lane >> 16, and the read stays inside the 64-byte frame area.
+//   [B] esp.ldqa.u16.128.ip initializes QACC from eight zero-extended 16-bit lanes. Loading table.add's low
+//       four words accounts for the blocks' implicit 2^128 terms before the products, saving four scalar carry
+//       operations per word. The extra lane value is at most 65535, so [W]'s bound still holds.
 // The assembler accepts only x8-x15 and x24-x31 as scalar operands of a vector instruction.
 //
 // Registers:
@@ -34,7 +41,9 @@
 //   q5       the bits from 2^128 up of the r^4 rows; q6 those of the other powers.
 //   s0 = table, s1 = aligned data pointer, a1 = row pointer, a2 = pointer for the other loads and the stores.
 //   t3..t6 = h0..h3, s8 = h4, a6 = chunks left, s9 = n, a7 = h.
-//   a3 = the sum from 2^128 up, t0 = carry, a4/a5/t1/t2 = the carry pass's 64-bit sums.
+//   a0 = table.add, for initializing QACC at the start of each chunk.
+//   a3 = the sum from 2^128 up, t0 = carry, a5/t1 = the carry pass's high parts.
+//   a4 = table.add[4], t2 = table.top8, constant across chunks.
 // The frame is 96 bytes: 64 for QACC's lanes, 16-byte aligned as the stack pointer is, and the saved registers.
 // Everything derived from the key is zeroed before returning: the vector registers, both accumulators and the frame.
 
@@ -47,8 +56,12 @@
 
 #if CONFIG_ESP32P4_SELECTS_REV_LESS_V3
 
-// The eight lanes of q0 times the eight rows at a1, which moves on to the next power's rows [V].
-.macro ROWS
+// The eight lanes of q0 times the eight rows at a1, which moves on to the next power's rows [V]. For powers
+// without a resident top row, the last multiply loads it into q6 and advances a2 by sixteen.
+.macro ROWS top=0
+	.if \top != 0
+	addi a2, s0, \top
+	.endif
 	esp.vld.128.ip q1, a1, 16
 	esp.vsmulas.u16.qacc.ld.incp q2, a1, q1, q0, 0
 	esp.vsmulas.u16.qacc.ld.incp q1, a1, q2, q0, 1
@@ -57,39 +70,34 @@
 	esp.vsmulas.u16.qacc.ld.incp q2, a1, q1, q0, 4
 	esp.vsmulas.u16.qacc.ld.incp q1, a1, q2, q0, 5
 	esp.vsmulas.u16.qacc.ld.incp q2, a1, q1, q0, 6
+	.if \top != 0
+	esp.vsmulas.u16.qacc.ld.incp q6, a2, q2, q0, 7
+	.else
 	esp.vsmulas.u16.qacc q2, q0, 7
+	.endif
 .endm
 
-// The same for the bits from 2^128 up, which are at \off in the table [X].
-.macro TOPS off
-	addi a2, s0, \off
-	esp.vld.128.ip q6, a2, 0
-	esp.vmulas.u16.xacc q6, q0
-.endm
-
-// One word of the carry pass: lanes 2j and 2j + 1 from the frame, the table's word j, and the carry; the low word
+// One word of the carry pass: lanes 2j and 2j + 1 from the frame, and the carry; the low word
 // goes to \out and the rest is the next carry.
 .macro WORD j, out
-	lw a4, 16*\j(sp)
+	lw \out, 16*\j(sp)
 	lw a5, 16*\j+4(sp)
-	lw t1, 16*\j+8(sp)
-	lw t2, 16*\j+12(sp)
-	slli a2, t1, 16
-	srli t1, t1, 16
-	slli t2, t2, 16
-	or t1, t1, t2
-	add a4, a4, a2
-	sltu a2, a4, a2
+	lw a2, 16*\j+8(sp)
+	// Each lane sum is below 2^38 [W]. A word at byte 2 of the odd
+	// lane is therefore its entire value >> 16, without two loads and a merge.
+	lw t1, 16*\j+10(sp)
+	slli a2, a2, 16
+	add \out, \out, a2
+	sltu a2, \out, a2
 	add a5, a5, t1
 	add a5, a5, a2
-	lw a2, 592+4*\j(s0)
-	add a4, a4, a2
-	sltu a2, a4, a2
-	add a5, a5, a2
-	add a4, a4, t0
-	sltu a2, a4, t0
+	.if \j == 0
+	mv t0, a5
+	.else
+	add \out, \out, t0
+	sltu a2, \out, t0
 	add t0, a5, a2
-	mv \out, a4
+	.endif
 .endm
 
 ltegw_poly1305_chunks:
@@ -108,14 +116,17 @@ ltegw_poly1305_chunks:
 	lw t5, 8(a7)
 	lw t6, 12(a7)
 	lw s8, 16(a7)
+	lw a4, 608(s0)
+	lw t2, 612(s0)
 	// The first aligned block of the data, and where in it the bytes start [U].
 	mv s1, a2
 	esp.ld.128.usar.ip q3, s1, 16
 	andi s1, s1, -16
 	addi a2, s0, 512
 	esp.vld.128.ip q5, a2, 0
+	addi a0, s0, 592
 1:
-	esp.zero.qacc
+	esp.ldqa.u16.128.ip a0, 0
 	esp.zero.xacc
 	// The accumulator's low four words, times r^4 [M].
 	esp.movi.32.q q0, t3, 0
@@ -124,36 +135,30 @@ ltegw_poly1305_chunks:
 	esp.movi.32.q q0, t6, 3
 	mv a1, s0
 	ROWS
-	esp.vmulas.u16.xacc q5, q0
+	esp.vmulas.u16.xacc.ld.ip q4, s1, 16, q5, q0
 	// The first block, times r^4 as well [Q].
-	esp.vld.128.ip q4, s1, 16
 	esp.src.q q0, q3, q4
 	mv a1, s0
 	ROWS
-	esp.vmulas.u16.xacc q5, q0
+	esp.vmulas.u16.xacc.ld.ip q3, s1, 16, q5, q0
 	// The second, times r^3: the row pointer is already there.
-	esp.vld.128.ip q3, s1, 16
 	esp.src.q q0, q4, q3
-	ROWS
-	TOPS 528
+	ROWS 528
+	esp.vmulas.u16.xacc.ld.ip q4, s1, 16, q6, q0
 	// The third, times r^2.
-	esp.vld.128.ip q4, s1, 16
 	esp.src.q q0, q3, q4
-	ROWS
-	TOPS 544
+	ROWS 544
+	esp.vmulas.u16.xacc.ld.ip q3, s1, 16, q6, q0
 	// The fourth, times r. Its second aligned block is the next chunk's first.
-	esp.vld.128.ip q3, s1, 16
 	esp.src.q q0, q4, q3
-	ROWS
-	TOPS 560
+	ROWS 560
+	// The fused top-row load advanced a2 from 560 to the accumulator's row at 576.
+	esp.vmulas.u16.xacc.ld.ip q1, a2, 0, q6, q0
 	// The accumulator's fifth word, times r^4 2^128: lane 0 of q0 is all that is used.
 	esp.movi.32.q q0, s8, 0
-	addi a2, s0, 576
-	esp.vld.128.ip q1, a2, 0
 	esp.vsmulas.u16.qacc q1, q0, 0
 	esp.movx.r.xacc.l a3
-	lw a2, 612(s0)
-	mul a2, a2, s8
+	mul a2, t2, s8
 	add a3, a3, a2
 	// The lanes into the frame [S], and the carry pass.
 	mv a2, sp
@@ -161,19 +166,17 @@ ltegw_poly1305_chunks:
 	esp.st.qacc.l.h.128.ip a2, 16
 	esp.st.qacc.h.l.128.ip a2, 16
 	esp.st.qacc.h.h.128.ip a2, 16
-	li t0, 0
 	WORD 0, t3
 	WORD 1, t4
 	WORD 2, t5
 	WORD 3, t6
 	// From 2^128 up: the carry, the scalar sum and the table's fifth word. What is above 2^130 comes back in five
 	// times over.
-	lw a2, 608(s0)
 	add t0, t0, a3
-	add t0, t0, a2
+	add t0, t0, a4
 	srli a2, t0, 2
-	slli a4, a2, 2
-	add a2, a2, a4
+	slli t1, a2, 2
+	add a2, a2, t1
 	andi s8, t0, 3
 	add t3, t3, a2
 	sltu a2, t3, a2

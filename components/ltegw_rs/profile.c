@@ -184,10 +184,25 @@ void vPortExitCriticalMultiCore(portMUX_TYPE *mux);
 #define PF_N (PF_FLASH_N + PF_IRAM_N + PF_ROM_N + 1)
 static uint16_t s_pf[2][PF_N];
 static volatile uint32_t s_pf_total[2];
+// Pause both samplers before clearing or printing: a dump must describe a fixed interval.
+static uint32_t s_pf_enabled, s_pf_writing[2];
+
+static void pf_pause(void)
+{
+	__atomic_store_n(&s_pf_enabled, 0, __ATOMIC_SEQ_CST);
+	while (__atomic_load_n(&s_pf_writing[0], __ATOMIC_SEQ_CST) ||
+	       __atomic_load_n(&s_pf_writing[1], __ATOMIC_SEQ_CST))
+		;
+}
 
 static bool IRAM_ATTR pf_tick(gptimer_handle_t t, const gptimer_alarm_event_data_t *e, void *ctx)
 {
 	unsigned core = (unsigned)(uintptr_t)ctx;
+	__atomic_store_n(&s_pf_writing[core], 1, __ATOMIC_SEQ_CST);
+	if (!__atomic_load_n(&s_pf_enabled, __ATOMIC_SEQ_CST)) {
+		__atomic_store_n(&s_pf_writing[core], 0, __ATOMIC_SEQ_CST);
+		return false;
+	}
 	uint32_t pc = RV_READ_CSR(mepc), i;
 	(void)t;
 	(void)e;
@@ -210,6 +225,7 @@ static bool IRAM_ATTR pf_tick(gptimer_handle_t t, const gptimer_alarm_event_data
 	if (s_pf[core][i] != UINT16_MAX)
 		s_pf[core][i]++;
 	s_pf_total[core]++;
+	__atomic_store_n(&s_pf_writing[core], 0, __ATOMIC_SEQ_CST);
 	return false;
 }
 
@@ -309,10 +325,13 @@ static void cpustat(void *arg)
 			ESP_LOGI("cpu", "%s", line);
 		// The profile covers one busy stretch: cleared when it starts, printed when it ends.
 		if (idle_least < 40 && !was_busy) {
+			pf_pause();
 			pf_clear();
 			cache_counts_start();
+			__atomic_store_n(&s_pf_enabled, 1, __ATOMIC_SEQ_CST);
 		}
 		if (idle_least >= 40 && was_busy) {
+			pf_pause();
 			cache_counts_print();
 			pf_dump();
 		}

@@ -476,6 +476,8 @@ fn the_one_call_path_is_always_given_aligned_output() {
     let mut w = Box::new(Worker::new());
     w.start(&mut io);
     let tested = io.unit.xor_calls;
+    // Startup deliberately tests skewed inputs; actual worker jobs should use the aligned fast path.
+    io.unit.xor_input_unaligned = 0;
     while w.step(&mut io) {}
     assert_eq!(io.results, want);
     assert!(
@@ -484,6 +486,7 @@ fn the_one_call_path_is_always_given_aligned_output() {
         io.unit.xor_calls - tested
     );
     assert_eq!(io.unit.xor_unaligned, 0);
+    assert_eq!(io.unit.xor_input_unaligned, 0);
 
     // The gateway doing the cipher itself, both ways.
     let mut b = Board::provisioned();

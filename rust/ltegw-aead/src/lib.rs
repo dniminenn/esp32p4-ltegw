@@ -371,7 +371,8 @@ fn wide<K: Keystream + ?Sized>(
     let (Some(iw), true) = (input.get(..whole), output.len() >= whole) else {
         return false;
     };
-    let mut t = poly4::Table::new(&p.powers());
+    let mut t = poly4::Table::ZERO;
+    t.set_powers(&p.powers());
     let mut h = p.h();
     if seal && let Some(ow) = output.get_mut(..whole) {
         xor_blocks(s, iw, ow);
@@ -432,7 +433,8 @@ fn whole<K: Keystream + ?Sized>(
     let [r0, r1, r2, r3, s0, s1, s2, s3, ..] = first.0;
     let mut p = Poly1305::new([r0, r1, r2, r3]);
     p.padded(aad);
-    let mut t = poly4::Table::new(&p.powers());
+    let mut t = poly4::Table::ZERO;
+    t.set_powers(&p.powers());
     let mut h = p.h();
     // The ciphertext as it lies: what was just written when sealing, what came in when opening. The unit reads
     // sixteen bytes past its chunks, which are there in either.

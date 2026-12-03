@@ -10,7 +10,9 @@ CONFIG_ETH_USE_ESP32_EMAC=y
 # The driver's receive ring at its largest, one buffer per full frame: room for a burst of thirty frames before the
 # gateway task has to take them.
 CONFIG_ETH_DMA_BUFFER_SIZE=1536
-CONFIG_ETH_DMA_RX_BUFFER_NUM=32
+CONFIG_ETH_DMA_RX_BUFFER_NUM=30
+# Replies arrive in bursts from the cipher worker; keep room for twenty full frames.
+CONFIG_ETH_DMA_TX_BUFFER_NUM=20
 
 # Phone side: one device, no hubs, judged by its descriptors rather than its IDs.
 CONFIG_USB_HOST_HUBS_SUPPORTED=n

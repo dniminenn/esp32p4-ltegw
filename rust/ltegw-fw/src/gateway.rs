@@ -809,7 +809,10 @@ impl Gateway<'_> {
     fn eth_input<P: Platform>(&mut self, p: &mut P, n: usize) {
         let m = Prof::mark(p);
         let now = self.f.now_ms();
-        self.f.stack_stats = self.stack.stats();
+        // Only these counters are exposed by the gateway; avoid copying the full HTTP statistics.
+        self.f.stack_stats.filtered = self.stack.stats().filtered;
+        self.f.stack_stats.vlan_dropped = self.stack.stats().vlan_dropped;
+        self.f.stack_stats.tx_failed = self.stack.stats().tx_failed;
         let Some(frame) = self.frame.get_mut(..n) else {
             return;
         };
@@ -828,7 +831,10 @@ impl Gateway<'_> {
 
     fn poll_stack<P: Platform>(&mut self, p: &mut P) {
         let now = self.f.now_ms();
-        self.f.stack_stats = self.stack.stats();
+        // Only these counters are exposed by the gateway; avoid copying the full HTTP statistics.
+        self.f.stack_stats.filtered = self.stack.stats().filtered;
+        self.f.stack_stats.vlan_dropped = self.stack.stats().vlan_dropped;
+        self.f.stack_stats.tx_failed = self.stack.stats().tx_failed;
         let mut host = NetSide {
             f: &mut self.f,
             tether: self.tether,
@@ -848,7 +854,11 @@ impl Gateway<'_> {
             }
             let (mut i, mut queued) = (0, false);
             while let Some(d) = self.f.tunq.get(i) {
-                if self.stack.udp_direct(d, &mut |fr| p.eth_tx(fr)).is_none() {
+                if self
+                    .stack
+                    .udp_direct(d, &mut |head, body| p.eth_tx_parts(head, body))
+                    .is_none()
+                {
                     if !self.stack.udp_send(d) {
                         self.f.n.udp_send_failed = self.f.n.udp_send_failed.wrapping_add(1);
                     }
@@ -873,7 +883,9 @@ impl Gateway<'_> {
             self.pump(p, Need::Room);
             // Work waiting in either direction: frames from the router count too, so that a packet from the phone
             // goes to the worker while this core turns to them.
-            self.f.pipe.behind = self.inbox.len() - i - 1 + p.usb_pending() + p.eth_rx_pending();
+            self.f.pipe.behind = usize::from(
+                i + 1 < self.inbox.len() || p.usb_pending() != 0 || p.eth_rx_pending() != 0,
+            );
             let mut host = PhoneSide { f: &mut self.f, p };
             match self.inbox.item(i) {
                 Some(Item::Frame { off, len }) => {
@@ -1201,7 +1213,10 @@ impl Gateway<'_> {
                 };
                 if ok
                     && let Some(d) = d
-                    && self.stack.udp_direct(d, &mut |fr| p.eth_tx(fr)).is_none()
+                    && self
+                        .stack
+                        .udp_direct(d, &mut |head, body| p.eth_tx_parts(head, body))
+                        .is_none()
                 {
                     if !self.stack.udp_send(d) {
                         self.f.n.udp_send_failed = self.f.n.udp_send_failed.wrapping_add(1);
@@ -1369,7 +1384,10 @@ impl Gateway<'_> {
                 let at = RX_AT + RESULT_HEADER;
                 if ok
                     && let Some(d) = o.len.and_then(|l| self.rx.get(at..at + l))
-                    && self.stack.udp_direct(d, &mut |fr| p.eth_tx(fr)).is_none()
+                    && self
+                        .stack
+                        .udp_direct(d, &mut |head, body| p.eth_tx_parts(head, body))
+                        .is_none()
                 {
                     if !self.stack.udp_send(d) {
                         self.f.n.udp_send_failed = self.f.n.udp_send_failed.wrapping_add(1);

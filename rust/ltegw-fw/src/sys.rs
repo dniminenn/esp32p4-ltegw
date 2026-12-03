@@ -141,6 +141,8 @@ unsafe extern "C" {
     fn shim_eth_rx(unused: u32, out: *mut u8, cap: usize) -> i32;
     #[cfg(feature = "gateway")]
     fn shim_eth_tx(unused: u32, frame: *const u8, len: usize) -> i32;
+    fn shim_eth_tx_parts(head: *const u8, head_len: usize, body: *const u8, body_len: usize)
+    -> i32;
     #[cfg(feature = "gateway")]
     safe fn shim_eth_rx_dropped() -> u32;
     #[cfg(feature = "gateway")]
@@ -203,6 +205,14 @@ unsafe extern "C" {
     #[cfg(feature = "gateway")]
     fn shim_worker_give(wait_ms: u32, msg: *const u8, len: usize) -> i32;
     #[cfg(feature = "gateway")]
+    fn shim_worker_lease(
+        job: *mut *const u8,
+        len: *mut usize,
+        result: *mut *mut u8,
+        cap: *mut usize,
+        result_wait_ms: u32,
+    ) -> i32;
+    fn shim_worker_finish(len: usize);
     safe fn shim_worker_stack_free() -> u32;
     #[cfg(feature = "gateway")]
     safe fn shim_worker_note(word: u32);
@@ -517,6 +527,46 @@ impl WorkerIo for WorkerSide {
     fn give(&mut self, msg: &[u8]) -> bool {
         put(shim_worker_give, GIVE_MS, msg) == 0
     }
+    fn with_buffers(
+        &mut self,
+        _job: &mut [u8],
+        _result: &mut [u8],
+        run: impl FnOnce(&mut Self, &[u8], &mut [u8]) -> Option<usize>,
+    ) -> bool {
+        let (mut job, mut result) = (core::ptr::null(), core::ptr::null_mut());
+        let (mut len, mut cap) = (0usize, 0usize);
+        // SAFETY: only the cipher task constructs WorkerSide. All four distinct out-parameters are valid
+        // for this call. The shim returns two disjoint live allocations held exclusively until finish.
+        // NO SAFE ALTERNATIVE: the C-owned ring slots must cross the boundary as pointers and lengths.
+        let leased =
+            unsafe { shim_worker_lease(&mut job, &mut len, &mut result, &mut cap, GIVE_MS) };
+        if leased <= 0 {
+            return leased < 0;
+        }
+        let n = if !job.is_null()
+            && !result.is_null()
+            && len > 0
+            && len <= crate::pipe::MSG_MAX
+            && cap == crate::pipe::MSG_MAX
+        {
+            // SAFETY: the acquired input slot contains len initialized bytes and cannot be reused until
+            // finish. This task never writes it, and the callback cannot return a reference to it.
+            // NO SAFE ALTERNATIVE: forming a slice over the C allocation requires a raw-pointer conversion.
+            let input = unsafe { core::slice::from_raw_parts(job, len) };
+            // SAFETY: the separate output slot holds cap initialized bytes, has no other reader or writer,
+            // and remains unpublished until finish. This reference ends when the callback returns.
+            // NO SAFE ALTERNATIVE: as above, for the writable slot.
+            let output = unsafe { core::slice::from_raw_parts_mut(result, cap) };
+            run(self, input, output).filter(|n| *n <= cap).unwrap_or(0)
+        } else {
+            0
+        };
+        // SAFETY: the callback's references have ended. The live lease owns the input to wipe and output
+        // to publish; n is zero or within its capacity. No pointer or reference escapes this method.
+        // NO SAFE ALTERNATIVE: the shim owns the ring cursors and must release them at this C boundary.
+        unsafe { shim_worker_finish(n) };
+        true
+    }
     fn now_us(&mut self) -> u64 {
         shim_now_us()
     }
@@ -819,6 +869,12 @@ impl Platform for Board {
     }
     fn eth_tx(&mut self, frame: &[u8]) -> bool {
         put(shim_eth_tx, 0, frame) == 0
+    }
+    fn eth_tx_parts(&mut self, head: &[u8], body: &[u8]) -> bool {
+        // SAFETY: the shim reads both valid slices only during this call, copies them into its DMA buffer,
+        // never modifies them and retains neither pointer. It rejects lengths that exceed the DMA buffer.
+        // NO SAFE ALTERNATIVE: the C boundary needs two raw pointer/length pairs; `put` carries only one.
+        unsafe { shim_eth_tx_parts(head.as_ptr(), head.len(), body.as_ptr(), body.len()) == 0 }
     }
     fn eth_rx_dropped(&mut self) -> u32 {
         shim_eth_rx_dropped()

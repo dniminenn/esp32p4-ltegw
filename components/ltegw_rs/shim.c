@@ -495,6 +495,7 @@ static volatile uint32_t s_eth_long;
 #define UNCACHED(p) ((eth_dma_rx_descriptor_t *)CACHE_LL_L2MEM_NON_CACHE_ADDR(p))
 static emac_hal_context_t *s_emac_hal;
 static volatile eth_dma_rx_descriptor_t *s_rx_next;
+static volatile eth_dma_tx_descriptor_t *s_tx_next;
 static uint32_t s_ring_busy, s_ring_reset;
 static volatile uint32_t s_eth_bad;
 
@@ -505,6 +506,7 @@ void __wrap_emac_hal_set_rx_tx_desc_addr(emac_hal_context_t *hal, eth_dma_rx_des
 {
 	s_emac_hal = hal;
 	s_rx_next = UNCACHED(rx);
+	s_tx_next = (eth_dma_tx_descriptor_t *)CACHE_LL_L2MEM_NON_CACHE_ADDR(tx);
 	__real_emac_hal_set_rx_tx_desc_addr(hal, rx, tx);
 }
 
@@ -916,7 +918,9 @@ uint32_t shim_eth_rx_missed(void)
 	total += (v & 0xffff) + ((v >> 17) & 0x7ff);
 	return total;
 }
-uint32_t shim_eth_rx_pending(void) { return ring_ready(CONFIG_ETH_DMA_RX_BUFFER_NUM); }
+// Offload scheduling only needs to know whether another frame waits. Walking the
+// whole uncached descriptor ring makes that hint most expensive under load.
+uint32_t shim_eth_rx_pending(void) { return ring_ready(1); }
 
 int32_t shim_eth_rx(uint32_t unused, uint8_t *out, size_t cap)
 {
@@ -924,11 +928,50 @@ int32_t shim_eth_rx(uint32_t unused, uint8_t *out, size_t cap)
 	return ring_take(out, cap);
 }
 
+int32_t shim_eth_tx_parts(const uint8_t *head, size_t head_len, const uint8_t *body, size_t body_len)
+{
+	// All gateway frames fit one DMA buffer. This is the only TX producer; do not mix this cursor with
+	// esp_eth_transmit's private cursor. The driver still allocates and resets both rings.
+	if (!s_eth || head_len > CONFIG_ETH_DMA_BUFFER_SIZE || body_len > CONFIG_ETH_DMA_BUFFER_SIZE - head_len)
+		return -1;
+	size_t len = head_len + body_len;
+	if (!len)
+		return -1;
+	int32_t ret = -1;
+	__atomic_store_n(&s_ring_busy, 1, __ATOMIC_SEQ_CST);
+	if (!__atomic_load_n(&s_ring_reset, __ATOMIC_SEQ_CST) && s_tx_next) {
+		volatile eth_dma_tx_descriptor_t *d = s_tx_next;
+		typeof(d->TDES0) st = d->TDES0;
+		if (st.Own == EMAC_LL_DMADESC_OWNER_CPU) {
+			void *buf = (void *)d->Buffer1Addr;
+			memcpy(buf, head, head_len);
+			if (body_len)
+				memcpy((uint8_t *)buf + head_len, body, body_len);
+			if (esp_cache_msync(buf, (len + 63) & ~63u, ESP_CACHE_MSYNC_FLAG_DIR_C2M) == ESP_OK) {
+				// Software supplies checksums; no timestamp or interrupt-on-completion is requested.
+				// Clear the same per-frame controls as IDF's DMA transmitter, retaining chaining.
+				st.Value &= ~(0x0FCC0000u | 0x40000000u);
+				st.FirstSegment = 1;
+				st.LastSegment = 1;
+				d->TDES1.TransmitBuffer1Size = len;
+				st.Own = EMAC_LL_DMADESC_OWNER_DMA;
+				__asm__ volatile("fence iorw, iorw" ::: "memory");
+				d->TDES0 = st;
+				__asm__ volatile("fence iorw, iorw" ::: "memory");
+				s_tx_next = (eth_dma_tx_descriptor_t *)CACHE_LL_L2MEM_NON_CACHE_ADDR(d->Buffer2NextDescAddr);
+				emac_hal_transmit_poll_demand(s_emac_hal);
+				ret = 0;
+			}
+		}
+	}
+	__atomic_store_n(&s_ring_busy, 0, __ATOMIC_SEQ_CST);
+	return ret;
+}
+
 int32_t shim_eth_tx(uint32_t unused, const uint8_t *frame, size_t len)
 {
 	(void)unused;
-	// The driver copies the frame into its DMA buffers before it returns and does not write to it.
-	return s_eth && esp_eth_transmit(s_eth, (void *)frame, len) == ESP_OK ? 0 : -1;
+	return shim_eth_tx_parts(frame, len, NULL, 0);
 }
 
 // --- USB host -----------------------------------------------------------------------------------------------------
@@ -1345,152 +1388,7 @@ int32_t shim_adb_sign(uint32_t unused, uint8_t *buf, size_t cap)
 
 // Below the USB library task (10) and the EMAC receive task (15) on core 0, above the idle task.
 #define WORKER_PRIO 4
-#define WORKER_MSG_MAX 4096
-#define WORKER_DEPTH_MAX 8
-
-void ltegw_rs_worker(void) __attribute__((noreturn));
-
-// One direction of the hand-off between the gateway and the cipher worker: `n` slots of `slot` bytes, filled by one
-// task and emptied by the other. `head` counts messages put and only the writer changes it; `tail` counts messages
-// taken and only the reader does. Nothing is locked: FreeRTOS's message buffer took two critical sections and two
-// copies for each message, four messages for each packet handed off.
-struct ring {
-	uint8_t *slots;
-	uint16_t *len;
-	uint32_t n, slot;
-	uint32_t head, tail;
-	// The reader is about to sleep, or sleeps, on `wake`.
-	uint32_t waiting;
-	SemaphoreHandle_t wake;
-};
-
-// Written once by shim_worker_start before the worker task exists, read-only afterwards.
-static struct ring s_to_worker, s_from_worker;
-static TaskHandle_t s_worker;
-static size_t s_worker_max;
-
-static void vcopy_task(int which, uint32_t stack_size);
-
-static void worker(void *arg)
-{
-	(void)arg;
-	vcopy_task(1, CONFIG_LTEGW_RUST_WORKER_STACK);
-	ltegw_rs_worker();
-}
-
-static bool ring_make(struct ring *r, uint32_t msg_max, uint32_t depth)
-{
-	// Whole cache lines for each slot, in the main internal memory.
-	r->slot = (msg_max + 63) & ~63u;
-	r->n = depth;
-	r->head = r->tail = r->waiting = 0;
-	r->slots = heap_caps_aligned_alloc(64, (size_t)depth * r->slot, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-	r->len = calloc(depth, sizeof(*r->len));
-	r->wake = xSemaphoreCreateBinary();
-	return r->slots && r->len && r->wake;
-}
-
-static void ring_drop(struct ring *r)
-{
-	free(r->slots);
-	free(r->len);
-	if (r->wake)
-		vSemaphoreDelete(r->wake);
-	memset(r, 0, sizeof(*r));
-}
-
-int32_t shim_worker_start(uint32_t msg_max, uint32_t depth)
-{
-	if (s_worker)
-		return 0;
-	if (msg_max == 0 || msg_max > WORKER_MSG_MAX || depth == 0 || depth > WORKER_DEPTH_MAX)
-		return -1;
-	s_worker_max = msg_max;
-	if (ring_make(&s_to_worker, msg_max, depth) && ring_make(&s_from_worker, msg_max, depth) &&
-	    xTaskCreatePinnedToCore(worker, "cipher", CONFIG_LTEGW_RUST_WORKER_STACK, NULL, WORKER_PRIO, &s_worker,
-				    0) == pdPASS)
-		return 0;
-	ring_drop(&s_to_worker);
-	ring_drop(&s_from_worker);
-	s_worker = NULL;
-	return -1;
-}
-
-static TickType_t ticks(uint32_t ms) { return ms == UINT32_MAX ? portMAX_DELAY : pdMS_TO_TICKS(ms); }
-
-// Puts one message. A full ring is waited on a tick at a time: it means the reader is `n` messages behind, which
-// the gateway never lets happen to the worker and the worker meets only after the gateway gave up on a job.
-static int32_t ring_put(struct ring *r, const uint8_t *msg, size_t len, uint32_t wait_ms)
-{
-	if (!r->slots || len == 0 || len > s_worker_max)
-		return -1;
-	uint32_t h = r->head;
-	TickType_t left = ticks(wait_ms);
-	while (h - __atomic_load_n(&r->tail, __ATOMIC_ACQUIRE) >= r->n) {
-		if (!left)
-			return -1;
-		vTaskDelay(1);
-		if (left != portMAX_DELAY)
-			left--;
-	}
-	uint32_t i = h % r->n;
-	memcpy(r->slots + (size_t)i * r->slot, msg, len);
-	r->len[i] = (uint16_t)len;
-	// The writer publishes and then looks whether the reader sleeps; the reader says it will sleep and then looks
-	// for a message. With both steps in one total order, one of the two always sees the other.
-	__atomic_store_n(&r->head, h + 1, __ATOMIC_SEQ_CST);
-	if (__atomic_load_n(&r->waiting, __ATOMIC_SEQ_CST))
-		xSemaphoreGive(r->wake);
-	return 0;
-}
-
-// Takes one message: its length, 0 when none came within the wait. A message longer than cap would stay at the head
-// for good, so a smaller buffer is refused outright.
-static int32_t ring_get(struct ring *r, uint8_t *out, size_t cap, uint32_t wait_ms)
-{
-	if (!r->slots || cap < s_worker_max)
-		return -1;
-	uint32_t t = r->tail;
-	if (t == __atomic_load_n(&r->head, __ATOMIC_ACQUIRE)) {
-		TickType_t wait = ticks(wait_ms);
-		if (!wait)
-			return 0;
-		__atomic_store_n(&r->waiting, 1, __ATOMIC_SEQ_CST);
-		bool got;
-		// A wake left over from an earlier message ends one sleep early; the loop sleeps again.
-		while (!(got = t != __atomic_load_n(&r->head, __ATOMIC_SEQ_CST)) && xSemaphoreTake(r->wake, wait) == pdTRUE)
-			;
-		__atomic_store_n(&r->waiting, 0, __ATOMIC_SEQ_CST);
-		if (!got && t == __atomic_load_n(&r->head, __ATOMIC_SEQ_CST))
-			return 0;
-	}
-	uint32_t i = t % r->n;
-	size_t len = r->len[i];
-	memcpy(out, r->slots + (size_t)i * r->slot, len);
-	__atomic_store_n(&r->tail, t + 1, __ATOMIC_RELEASE);
-	return (int32_t)len;
-}
-
-int32_t shim_worker_send(uint32_t unused, const uint8_t *msg, size_t len)
-{
-	(void)unused;
-	return ring_put(&s_to_worker, msg, len, 0);
-}
-
-int32_t shim_worker_recv(uint32_t wait_ms, uint8_t *out, size_t cap)
-{
-	return ring_get(&s_from_worker, out, cap, wait_ms);
-}
-
-int32_t shim_worker_take(uint32_t wait_ms, uint8_t *out, size_t cap)
-{
-	return ring_get(&s_to_worker, out, cap, wait_ms);
-}
-
-int32_t shim_worker_give(uint32_t wait_ms, const uint8_t *msg, size_t len)
-{
-	return ring_put(&s_from_worker, msg, len, wait_ms);
-}
+#include "worker_ring.inc"
 
 uint32_t shim_worker_stack_free(void) { return s_worker ? (uint32_t)uxTaskGetStackHighWaterMark(s_worker) : 0; }
 

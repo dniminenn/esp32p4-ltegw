@@ -308,11 +308,11 @@ impl<'a> Stack<'a> {
     /// Sends a datagram from our `wg_port` to `wg_endpoint` straight out through `tx`, framed here as the IP stack
     /// would frame it, to the hardware address the endpoint's last datagram came from. None, and nothing sent, when
     /// no datagram came from it lately or the payload is too large: `udp_send` is for those. Otherwise whether
-    /// `tx` took the frame.
+    /// `tx` took the frame. Its header and payload are separate slices, so a DMA sink can copy each directly.
     pub fn udp_direct(
         &mut self,
         payload: &[u8],
-        tx: &mut dyn FnMut(&[u8]) -> bool,
+        tx: &mut dyn FnMut(&[u8], &[u8]) -> bool,
     ) -> Option<bool> {
         let (mac, at) = self.peer?;
         if self.now.saturating_sub(at) > PEER_FRESH_MS || payload.len() > MAX_UDP_PAYLOAD {
@@ -320,10 +320,10 @@ impl<'a> Stack<'a> {
         }
         let l2 = ETH_HDR + if self.cfg.vlan.is_some() { VLAN_HDR } else { 0 };
         let total = u16::try_from(28 + payload.len()).ok()?;
-        let frame = self.tx.get_mut(..l2 + usize::from(total))?;
+        let frame = self.tx.get_mut(..l2 + 28)?;
         let (eth, rest) = frame.split_at_mut_checked(l2)?;
         let (ip, rest) = rest.split_first_chunk_mut::<20>()?;
-        let (udp, body) = rest.split_first_chunk_mut::<8>()?;
+        let (udp, _) = rest.split_first_chunk_mut::<8>()?;
         eth.get_mut(..6)?.copy_from_slice(&mac);
         eth.get_mut(6..12)?.copy_from_slice(&self.cfg.mac);
         if let Some(vid) = self.cfg.vlan {
@@ -345,8 +345,7 @@ impl<'a> Stack<'a> {
         let [dh, dl] = self.cfg.wg_endpoint.1.to_be_bytes();
         let [lh, ll] = (total - 20).to_be_bytes();
         *udp = [sh, sl, dh, dl, lh, ll, 0, 0];
-        body.copy_from_slice(payload);
-        let ok = tx(frame);
+        let ok = tx(frame, payload);
         inc(if ok {
             &mut self.stats.frames_out
         } else {
@@ -376,6 +375,7 @@ impl<'a> Stack<'a> {
         ok
     }
 
+    #[inline]
     pub fn stats(&self) -> Stats {
         self.stats
     }

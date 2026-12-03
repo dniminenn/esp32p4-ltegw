@@ -186,7 +186,7 @@ fn a_silent_worker_times_out_and_is_retried_later() {
     delivered_in_order(&mut r, 36);
     let s = stats(&mut r);
     assert!(s.worker[0] > 0 && s.worker[1] > 0, "{s:?}");
-    assert_eq!(s.late, 3, "{s:?}");
+    assert_eq!(s.late, ltegw_fw::pipe::DEPTH as u32, "{s:?}");
     assert_eq!(s.timeouts, 1);
     assert!(r.b.logged("cipher worker answering again"));
     assert!(metrics(&mut r).contains("lte_gw_worker_in_use 1\n"));

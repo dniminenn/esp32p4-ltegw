@@ -437,12 +437,29 @@ fn update_only_from_admin() {
 }
 
 #[test]
+#[cfg(feature = "prof")]
+fn profiling_image_cannot_be_confirmed_by_reading_version() {
+    let mut b = Board::provisioned();
+    b.ota.on_trial = true;
+    let mut r = Rig::boot(b);
+    let v = r.get(1, "/version");
+    assert!(String::from_utf8_lossy(v.body()).contains("state on trial"));
+    r.run_ms(1500);
+    assert_eq!(r.b.count(&Act::MarkValid), 0);
+    r.b.wait_scale = 25;
+    r.run_ms(80_000);
+    assert_eq!(r.b.count(&Act::Rollback), 1);
+    assert_eq!(r.b.count(&Act::MarkValid), 0);
+}
+
+#[test]
 fn trial_is_confirmed_by_the_admin_reading_the_version() {
     let mut b = Board::provisioned();
     b.ota.on_trial = true;
     let mut r = Rig::boot(b);
     r.run_ms(2000);
-    r.get(0, "/metrics");
+    let m = r.get(0, "/metrics");
+    assert!(String::from_utf8_lossy(m.body()).contains("lte_gw_ota_trial 1\n"));
     r.get(1, "/metrics");
     r.get(1, "/log");
     r.run_ms(1500);
@@ -455,6 +472,8 @@ fn trial_is_confirmed_by_the_admin_reading_the_version() {
     r.run_ms(1500);
     assert_eq!(r.b.count(&Act::MarkValid), 1);
     assert!(r.b.logged("update confirmed by the admin host"));
+    let m = r.get(0, "/metrics");
+    assert!(String::from_utf8_lossy(m.body()).contains("lte_gw_ota_trial 0\n"));
     let v = r.get(1, "/version");
     assert_eq!(
         String::from_utf8_lossy(v.body()),

@@ -773,7 +773,7 @@ fn tunnel_udp_direct() {
         let h = l.n.peers[l.ep].udp(EP_PORT);
         let to = IpEndpoint::new(IpAddress::Ipv4(US.into()), WG_PORT);
         // Nothing has come from the endpoint yet.
-        assert_eq!(l.n.stack.udp_direct(b"early", &mut |_| true), None);
+        assert_eq!(l.n.stack.udp_direct(b"early", &mut |_, _| true), None);
         l.n.peers[l.ep]
             .udp_sock(h)
             .send_slice(b"hello", to)
@@ -792,8 +792,9 @@ fn tunnel_udp_direct() {
             assert_eq!(l.n.peers[l.ep].udp_sock(h).recv().unwrap().0, &p[..]);
             // And the direct one.
             let mut out = Vec::new();
-            let sent = l.n.stack.udp_direct(&p, &mut |f| {
-                out.push(f.to_vec());
+            let sent = l.n.stack.udp_direct(&p, &mut |head, body| {
+                assert_eq!(body.as_ptr(), p.as_ptr());
+                out.push([head, body].concat());
                 true
             });
             assert_eq!(sent, Some(true));
@@ -804,16 +805,16 @@ fn tunnel_udp_direct() {
             assert_eq!(got, &p[..]);
             assert_eq!(meta.endpoint, to);
         }
-        assert_eq!(l.n.stack.udp_direct(&[0; 1473], &mut |_| true), None);
+        assert_eq!(l.n.stack.udp_direct(&[0; 1473], &mut |_, _| true), None);
         // A frame the sink refuses is counted as failed.
         let before = l.n.stack.stats();
-        assert_eq!(l.n.stack.udp_direct(b"x", &mut |_| false), Some(false));
+        assert_eq!(l.n.stack.udp_direct(b"x", &mut |_, _| false), Some(false));
         let after = l.n.stack.stats();
         assert_eq!(after.tx_failed, before.tx_failed + 1);
         assert_eq!(after.udp_send_failed, before.udp_send_failed + 1);
         // Three seconds without a datagram from the endpoint, and the IP stack is to send again.
         l.n.advance(3100);
-        assert_eq!(l.n.stack.udp_direct(b"late", &mut |_| true), None);
+        assert_eq!(l.n.stack.udp_direct(b"late", &mut |_, _| true), None);
         no_resets(&l.n);
     }
 }

@@ -1,0 +1,8417 @@
+{
+  "scope": "Local instruction-deletion neighborhoods; not unrestricted lower bounds or silicon performance claims",
+  "repair12": {
+    "rotate": 12,
+    "holes": 3,
+    "status": "completed_all_unsat",
+    "expected_cases": 504,
+    "scope": "instruction-deletion neighborhood, 32-bit semantics",
+    "positive_control": {
+      "status": "proved",
+      "program": {
+        "steps": [
+          [
+            "xor",
+            0,
+            1
+          ],
+          [
+            "or",
+            3,
+            7
+          ],
+          [
+            "xor",
+            0,
+            8
+          ],
+          [
+            "ssub",
+            9,
+            1
+          ],
+          [
+            "xor",
+            8,
+            10
+          ],
+          [
+            "xor",
+            2,
+            11
+          ],
+          [
+            "shl12",
+            12,
+            0
+          ],
+          [
+            "shr20",
+            12,
+            0
+          ],
+          [
+            "or",
+            13,
+            14
+          ]
+        ],
+        "outputs": [
+          11,
+          15
+        ]
+      },
+      "iterations": 1
+    },
+    "cases": [
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 6.598211678094231
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 5.199
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 2.312
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 2.426
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 1.785
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 1.424
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 5.674
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 1.48
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 2.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 1.47
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 0.851
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 1.038
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 1.335
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 1.114
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.951
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.514
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 0.502
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 0.595
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 0.958
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 0.471
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 0.439
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 4.484
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 1.108
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 1.135
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 1.125
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 1.087
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 1.175
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 1.403
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 1.064
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.747
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.59
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 0.896
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.957
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 0.81
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 0.894
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 0.8
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.938
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.955
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 0.922
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 0.662
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.654
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 0.57
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 0.563
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 0.85
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 0.503
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 0.44
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.458
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 0.644
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 0.403
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 0.418
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.398
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.401
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 0.532
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 0.556
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 0.578
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 0.509
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 12.999842994962819
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 8.74
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 2.912
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 3.288
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 3.281
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 2.14
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 4.3451233740197495
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 5.923
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 6.295
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 6.408
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 4.978
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 2.333
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 2.333
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 2.263
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 1.418
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 1.421
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 1.416
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 2.301
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 1.27
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 2.438
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 1.078
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 3.906
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 1.826
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 1.716
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 2.602
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 1.401
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 1.072
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.895
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 0.896
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.899
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 1.122
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 1.04
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.93
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 1.581
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 1.3
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 1.724
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 1.339
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 1.712
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 1.492
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 1.051
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 1.21
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 1.128
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 1.382
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 1.057
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 1.291
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 2.076
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.933
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 1.077
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 1.044
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 1.13
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.957
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.953
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 0.649
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 0.613
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 0.662
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 0.664
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 7.08865996892564
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 3.4918743170564994
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 3.722
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 3.902
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 2.236
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 2.13
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 2.787
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 1.083
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 1.306
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 0.987
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 0.806
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 1.66
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 1.845
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 1.605
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 0.52
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 0.675
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 0.616
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 1.247
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 1.006
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 0.729
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 1.641
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 4.322
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 1.4
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 1.409
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 1.392
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 1.077
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 1.414
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 2.045
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 1.663
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.872
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 1.281
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 1.177
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 1.105
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 1.207
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 1.126
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 1.649
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 1.015
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.984
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 0.857
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 0.959
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.843
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 0.934
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 0.511
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 0.839
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 0.379
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 0.425
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 1.03
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 1.071
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 0.488
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 0.499
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.775
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.783
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 0.536
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 0.561
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 0.605
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 0.536
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 8.570699213072658
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 5.41
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 0.373
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 0.432
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 0.379
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 0.34
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 3.038
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 1.416
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 1.31
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 1.484
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 1.002
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 1.418
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 1.111
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 1.166
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 0.5
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 0.294
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 0.286
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 0.289
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 0.296
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 0.277
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 0.279
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 3.773
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 1.547
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 2.06
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 1.71
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 1.242
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 1.2
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 1.185
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 1.376
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.884
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.403
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 0.316
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 0.35
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 0.309
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 0.39
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 0.381
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 1.146
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 1.379
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 1.376
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.906
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.661
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 0.995
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.638
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 1.004
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 0.84
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 0.488
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.637
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 0.616
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 0.385
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 0.474
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.387
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.386
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 0.134
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 0.135
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 0.137
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 0.14
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 5.146
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 2.9810597749892622
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 2.01
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 1.669
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 3.045
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 1.732
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 6.823
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 1.975
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 2.366
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 2.312
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 1.224
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 2.025
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 2.346
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 2.495
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 1.301
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 0.969
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 1.136
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 0.696
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 1.575
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 2.613
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 2.649
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 6.174
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 1.757
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 1.677
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 1.895
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 1.345
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 2.181
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 1.355
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 2.016
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 1.283
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.965
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 1.033
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 0.619
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 5.682
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 2.226
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 1.591
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 1.134
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 1.703
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 1.691
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 1.074
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.895
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 0.934
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.476
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 1.47
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 2.109
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 3.2
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.752
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 0.594
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 0.8
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 1.667
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 1.836
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 1.758
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 1.078
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 0.926
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 1.42
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 4,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 1.892
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 2.321
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 2.512
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 1.361
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 1.63
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 1.316
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 1.006
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 1.584
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 2.367
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 1.22
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 1.24
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 1.18
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 1.966
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 1.289
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 1.269
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 1.199
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 1.099
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 0.923
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 1.069
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 1.206
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 0.96
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 1.466
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 2.495
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 2.008
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 2.15
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 2.171
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 1.46
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.911
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 1.653
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 1.35
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 1.14
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 0.857
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 0.87
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.831
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 0.812
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 0.849
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 2.055
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.812
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 1.051
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 0.868
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 0.97
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 1.477
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 0.777
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.777
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 0.893
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 0.954
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 1.289
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.734
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 0.826
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 0.697
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 0.788
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 0.761
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 1.008
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 0.528
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.552
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.613
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 5,
+        "holes": [
+          6,
+          7,
+          8
+        ],
+        "seconds": 1.981
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 5.757
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 3.515
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 1.017
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 0.431
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 1.022
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 0.466
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 3.103
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 1.008
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 0.538
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 1.073
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 0.761
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 0.832
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 0.768
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 0.979
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 0.554
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 0.449
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 0.736
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 0.662
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 4.671
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 0.691
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          0,
+          7,
+          8
+        ],
+        "seconds": 1.411
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 1.718
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 0.818
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 0.756
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 1.073
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 0.812
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.924
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 0.615
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 1.147
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 0.891
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 0.788
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 0.961
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.722
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 1.437
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 0.972
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          1,
+          7,
+          8
+        ],
+        "seconds": 1.096
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.878
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 0.39
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 0.639
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 0.737
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.657
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 0.865
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.793
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 1.413
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.771
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          2,
+          7,
+          8
+        ],
+        "seconds": 1.26
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.527
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 0.802
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 0.625
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 1.263
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 0.829
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          3,
+          7,
+          8
+        ],
+        "seconds": 0.955
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 0.569
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 0.507
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          4,
+          7,
+          8
+        ],
+        "seconds": 0.587
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 6,
+        "holes": [
+          5,
+          7,
+          8
+        ],
+        "seconds": 1.413
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 0.286
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 0.342
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 0.302
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 0.392
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 0.531
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          1,
+          8
+        ],
+        "seconds": 1.025
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 0.413
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 0.309
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 0.384
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 0.854
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          2,
+          8
+        ],
+        "seconds": 0.732
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 0.31
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 0.396
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 0.562
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          3,
+          8
+        ],
+        "seconds": 0.545
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 0.305
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 0.666
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          4,
+          8
+        ],
+        "seconds": 0.373
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 2.424
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          5,
+          8
+        ],
+        "seconds": 1.044
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          0,
+          6,
+          8
+        ],
+        "seconds": 1.602
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 0.319
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 0.267
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 0.37
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 0.915
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          2,
+          8
+        ],
+        "seconds": 0.838
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.311
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 0.336
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 0.901
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          3,
+          8
+        ],
+        "seconds": 1.018
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 0.309
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 0.446
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          4,
+          8
+        ],
+        "seconds": 0.786
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 1.54
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          5,
+          8
+        ],
+        "seconds": 1.09
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          1,
+          6,
+          8
+        ],
+        "seconds": 1.26
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.263
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 0.352
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 0.68
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          3,
+          8
+        ],
+        "seconds": 0.718
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.322
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.458
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          4,
+          8
+        ],
+        "seconds": 0.381
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 1.115
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          5,
+          8
+        ],
+        "seconds": 0.838
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          2,
+          6,
+          8
+        ],
+        "seconds": 1.245
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.246
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.64
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          4,
+          8
+        ],
+        "seconds": 0.317
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.921
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          5,
+          8
+        ],
+        "seconds": 0.737
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          3,
+          6,
+          8
+        ],
+        "seconds": 0.995
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.587
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          4,
+          5,
+          8
+        ],
+        "seconds": 0.314
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          4,
+          6,
+          8
+        ],
+        "seconds": 0.568
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 7,
+        "holes": [
+          5,
+          6,
+          8
+        ],
+        "seconds": 1.33
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          2
+        ],
+        "seconds": 0.096
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          3
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          4
+        ],
+        "seconds": 0.094
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "seconds": 0.096
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          6
+        ],
+        "seconds": 0.094
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          1,
+          7
+        ],
+        "seconds": 0.42
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          2,
+          3
+        ],
+        "seconds": 0.092
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          2,
+          4
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          2,
+          5
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          2,
+          6
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          2,
+          7
+        ],
+        "seconds": 0.741
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          3,
+          4
+        ],
+        "seconds": 0.095
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          3,
+          5
+        ],
+        "seconds": 0.096
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          3,
+          6
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          3,
+          7
+        ],
+        "seconds": 0.715
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          4,
+          5
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          4,
+          6
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          4,
+          7
+        ],
+        "seconds": 0.692
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          5,
+          6
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          5,
+          7
+        ],
+        "seconds": 0.878
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          0,
+          6,
+          7
+        ],
+        "seconds": 1.095
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 0.094
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 0.095
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          2,
+          5
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          2,
+          6
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          2,
+          7
+        ],
+        "seconds": 0.874
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.096
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          3,
+          5
+        ],
+        "seconds": 0.094
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          3,
+          6
+        ],
+        "seconds": 0.095
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          3,
+          7
+        ],
+        "seconds": 0.672
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          4,
+          5
+        ],
+        "seconds": 0.1
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          4,
+          6
+        ],
+        "seconds": 0.101
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          4,
+          7
+        ],
+        "seconds": 0.706
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          5,
+          7
+        ],
+        "seconds": 1.489
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          1,
+          6,
+          7
+        ],
+        "seconds": 1.398
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          3,
+          5
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          3,
+          6
+        ],
+        "seconds": 0.097
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          3,
+          7
+        ],
+        "seconds": 0.629
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          4,
+          7
+        ],
+        "seconds": 0.611
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.103
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          5,
+          7
+        ],
+        "seconds": 0.893
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          2,
+          6,
+          7
+        ],
+        "seconds": 1.171
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.098
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.101
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          4,
+          7
+        ],
+        "seconds": 0.301
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.099
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          5,
+          7
+        ],
+        "seconds": 0.724
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          3,
+          6,
+          7
+        ],
+        "seconds": 1.124
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.103
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          4,
+          5,
+          7
+        ],
+        "seconds": 0.32
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          4,
+          6,
+          7
+        ],
+        "seconds": 0.633
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 8,
+        "holes": [
+          5,
+          6,
+          7
+        ],
+        "seconds": 1.851
+      }
+    ],
+    "examples": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        4294967295,
+        1,
+        2654435769
+      ],
+      [
+        2147483647,
+        1,
+        1013904242
+      ],
+      [
+        2147483648,
+        2147483648,
+        3668340011
+      ],
+      [
+        4294967295,
+        4294967295,
+        2027808484
+      ],
+      [
+        1,
+        2,
+        387276957
+      ],
+      [
+        2147483648,
+        2147483647,
+        3041712726
+      ],
+      [
+        0,
+        4294967295,
+        1401181199
+      ],
+      [
+        4294967294,
+        3,
+        4055616968
+      ],
+      [
+        2147483648,
+        4294967295,
+        2415085441
+      ]
+    ],
+    "seconds": 658.0704717519693,
+    "provenance": "Z3 enumeration, seven unknown cases independently resolved by Boolector; combined development runs"
+  },
+  "repair16": {
+    "rotate": 16,
+    "holes": 4,
+    "backend": "boolector",
+    "partition_unknown": false,
+    "resumed_from": "/tmp/ltegw-repair16-4-seed.json",
+    "status": "completed_all_unsat",
+    "expected_cases": 105,
+    "source_sha256": "5f2c9edc6036ac66a6ea1cfd453094cda94ce114730a58b23473cd6dd57c4b35",
+    "scope": "instruction-deletion neighborhood, 32-bit semantics",
+    "positive_control": {
+      "status": "proved",
+      "program": {
+        "steps": [
+          [
+            "xor",
+            0,
+            1
+          ],
+          [
+            "or",
+            3,
+            7
+          ],
+          [
+            "xor",
+            0,
+            8
+          ],
+          [
+            "ssub",
+            9,
+            1
+          ],
+          [
+            "xor",
+            8,
+            10
+          ],
+          [
+            "xor",
+            2,
+            11
+          ],
+          [
+            "rol16",
+            12,
+            0
+          ]
+        ],
+        "outputs": [
+          11,
+          13
+        ]
+      },
+      "iterations": 1,
+      "partitions": []
+    },
+    "cases": [
+      {
+        "status": "unsat",
+        "iterations": 6,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.007,
+        "evidence": "/tmp/ltegw-repair-backend-test.log",
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            3,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            3,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          0,
+          [
+            1,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          0,
+          [
+            1,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            1,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          1,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            1,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            2,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            2,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          2,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          0,
+          [
+            2,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 0,
+        "holes": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          0,
+          [
+            3,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 6,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.007,
+        "evidence": "/tmp/ltegw-repair-backend-test.log",
+        "reused_from": [
+          0,
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          3,
+          5
+        ],
+        "seconds": 9.29
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          3,
+          6
+        ],
+        "seconds": 10.578
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            2,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            2,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          0,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            0,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            2,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          1,
+          [
+            2,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          2,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            2,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 1,
+        "holes": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          1,
+          [
+            3,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 6,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.007,
+        "evidence": "/tmp/ltegw-repair-backend-test.log",
+        "reused_from": [
+          1,
+          [
+            0,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            3,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          3,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            3,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          0,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            0,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            1,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            1,
+            3,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          2,
+          [
+            1,
+            3,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          1,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            1,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 2,
+        "holes": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          2,
+          [
+            3,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 6,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "seconds": 0.007,
+        "evidence": "/tmp/ltegw-repair-backend-test.log",
+        "reused_from": [
+          2,
+          [
+            0,
+            1,
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          3,
+          [
+            0,
+            1,
+            2,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          2,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          3,
+          [
+            0,
+            1,
+            2,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            1,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            1,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          1,
+          5,
+          6
+        ],
+        "seconds": 0.008,
+        "reused_from": [
+          3,
+          [
+            0,
+            1,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            2,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            2,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          0,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            0,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            1,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            1,
+            2,
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            1,
+            2,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          1,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            1,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "removed": 3,
+        "holes": [
+          2,
+          4,
+          5,
+          6
+        ],
+        "seconds": 0.007,
+        "reused_from": [
+          3,
+          [
+            2,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "seconds": 21.421
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "seconds": 2.402
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          2,
+          6
+        ],
+        "seconds": 4.088
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "seconds": 3.323
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          3,
+          6
+        ],
+        "seconds": 5.227
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          1,
+          5,
+          6
+        ],
+        "seconds": 3.817
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          3,
+          5
+        ],
+        "seconds": 2.442
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          3,
+          6
+        ],
+        "seconds": 4.736
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          2,
+          5,
+          6
+        ],
+        "seconds": 2.911
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          0,
+          3,
+          5,
+          6
+        ],
+        "seconds": 1.874
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "seconds": 2.4
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "seconds": 2.881
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "seconds": 2.112
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          1,
+          3,
+          5,
+          6
+        ],
+        "seconds": 2.003
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 4,
+        "holes": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "seconds": 2.081
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "seconds": 3.152
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "seconds": 1.65
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          6
+        ],
+        "seconds": 1.976
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "seconds": 2.84
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          3,
+          6
+        ],
+        "seconds": 3.254
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "seconds": 1.636
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "seconds": 2.633
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          3,
+          6
+        ],
+        "seconds": 1.672
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "seconds": 1.919
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          0,
+          3,
+          4,
+          6
+        ],
+        "seconds": 1.702
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "seconds": 2.019
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "seconds": 2.78
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "seconds": 2.033
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          1,
+          3,
+          4,
+          6
+        ],
+        "seconds": 3.133
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 5,
+        "holes": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "seconds": 1.639
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "seconds": 0.15
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "seconds": 0.17
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "seconds": 3.087
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "seconds": 0.153
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "seconds": 2.001
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          1,
+          4,
+          5
+        ],
+        "seconds": 1.609
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.173
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          3,
+          5
+        ],
+        "seconds": 2.595
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "seconds": 1.622
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          0,
+          3,
+          4,
+          5
+        ],
+        "seconds": 1.523
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "seconds": 0.165
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "seconds": 3.83
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "seconds": 1.727
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          1,
+          3,
+          4,
+          5
+        ],
+        "seconds": 1.571
+      },
+      {
+        "status": "unsat",
+        "iterations": 1,
+        "partitions": [],
+        "removed": 6,
+        "holes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "seconds": 1.79
+      }
+    ],
+    "examples": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        4294967295,
+        1,
+        2654435769
+      ],
+      [
+        2147483647,
+        1,
+        1013904242
+      ],
+      [
+        2147483648,
+        2147483648,
+        3668340011
+      ],
+      [
+        4294967295,
+        4294967295,
+        2027808484
+      ],
+      [
+        1,
+        2,
+        387276957
+      ],
+      [
+        2147483648,
+        2147483647,
+        3041712726
+      ],
+      [
+        0,
+        4294967295,
+        1401181199
+      ],
+      [
+        4294967294,
+        3,
+        4055616968
+      ],
+      [
+        2147483648,
+        4294967295,
+        2415085441
+      ]
+    ],
+    "seconds": 140.7793501059059
+  },
+  "row_turns": {
+    "cost4": {
+      "status": "no_sequence_in_grammar",
+      "budget": 4,
+      "forward_states": 717,
+      "backward_states": 17208
+    },
+    "cost5_positive_control": {
+      "status": "found",
+      "steps": [
+        "src q1,q1,q1",
+        "SAR_BYTES=12",
+        "src q3,q3,q3",
+        "src q2,q2,q2",
+        "src q2,q2,q2"
+      ],
+      "common_lane_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "budget": 5
+    }
+  },
+  "boolector_positive_control": {
+    "z3": "5.4.1",
+    "backend": "boolector",
+    "task": "add",
+    "rotate": 12,
+    "word_bits": 32,
+    "candidate_proof_bits": 32,
+    "grammar": [
+      "xor",
+      "or",
+      "ssub"
+    ],
+    "length": 5,
+    "budget": 5,
+    "extra_constants": 0,
+    "scope": "SSA semantics; fixed per-op costs; optimistic constants/register availability; no hardware validation",
+    "solver_timeout_seconds": 60,
+    "source_sha256": "308b04b092e8525cb507e36c0f494e221e1576041c4bfc744d63f8db54e694bd",
+    "iterations": [
+      {
+        "iteration": 0,
+        "result": "sat",
+        "seconds": 15.762,
+        "program": {
+          "steps": [
+            [
+              "xor",
+              0,
+              1
+            ],
+            [
+              "or",
+              2,
+              6
+            ],
+            [
+              "xor",
+              0,
+              7
+            ],
+            [
+              "ssub",
+              8,
+              1
+            ],
+            [
+              "xor",
+              7,
+              9
+            ]
+          ],
+          "outputs": [
+            10
+          ],
+          "constants": []
+        },
+        "verification": "proved",
+        "counterexample": null,
+        "verification_32": "proved",
+        "counterexample_32": null
+      }
+    ],
+    "status": "proved_candidate",
+    "program": {
+      "steps": [
+        [
+          "xor",
+          0,
+          1
+        ],
+        [
+          "or",
+          2,
+          6
+        ],
+        [
+          "xor",
+          0,
+          7
+        ],
+        [
+          "ssub",
+          8,
+          1
+        ],
+        [
+          "xor",
+          7,
+          9
+        ]
+      ],
+      "outputs": [
+        10
+      ],
+      "constants": []
+    },
+    "seconds": 15.795,
+    "examples": [
+      [
+        0,
+        0
+      ],
+      [
+        4294967295,
+        1
+      ],
+      [
+        2147483647,
+        1
+      ],
+      [
+        2147483648,
+        2147483648
+      ],
+      [
+        4294967295,
+        4294967295
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2147483648,
+        2147483647
+      ],
+      [
+        0,
+        4294967295
+      ],
+      [
+        4294967294,
+        3
+      ],
+      [
+        2147483648,
+        4294967295
+      ],
+      [
+        2147483647,
+        2147483647
+      ],
+      [
+        2147483648,
+        1
+      ]
+    ]
+  },
+  "unrestricted_attempts": [
+    {
+      "z3": "5.4.1",
+      "backend": "boolector",
+      "task": "add-xor-rotate",
+      "rotate": 16,
+      "word_bits": 32,
+      "candidate_proof_bits": 32,
+      "grammar": [
+        "xor",
+        "and",
+        "or",
+        "not",
+        "sadd",
+        "ssub",
+        "uadd",
+        "usub",
+        "rol16"
+      ],
+      "length": 6,
+      "budget": 7,
+      "extra_constants": 0,
+      "scope": "SSA semantics; fixed per-op costs; optimistic constants/register availability; no hardware validation",
+      "solver_timeout_seconds": 180,
+      "source_sha256": "308b04b092e8525cb507e36c0f494e221e1576041c4bfc744d63f8db54e694bd",
+      "iterations": [
+        {
+          "iteration": 0,
+          "result": "unknown",
+          "seconds": 180.024
+        }
+      ],
+      "status": "synthesis_unknown",
+      "reason": "backend terminated",
+      "seconds": 180.024,
+      "examples": [
+        [
+          0,
+          0,
+          4294967295
+        ],
+        [
+          4294967295,
+          1,
+          1640531526
+        ],
+        [
+          2147483647,
+          1,
+          3281063053
+        ],
+        [
+          2147483648,
+          2147483648,
+          626627284
+        ],
+        [
+          4294967295,
+          4294967295,
+          2267158811
+        ],
+        [
+          1,
+          2,
+          3907690338
+        ],
+        [
+          2147483648,
+          2147483647,
+          1253254569
+        ],
+        [
+          0,
+          4294967295,
+          2893786096
+        ],
+        [
+          4294967294,
+          3,
+          239350327
+        ],
+        [
+          2147483648,
+          4294967295,
+          1879881854
+        ],
+        [
+          2147483647,
+          2147483647,
+          3520413381
+        ],
+        [
+          2147483648,
+          1,
+          865977612
+        ]
+      ]
+    },
+    {
+      "z3": "5.4.1",
+      "backend": "boolector",
+      "task": "add-xor-rotate",
+      "rotate": 12,
+      "word_bits": 32,
+      "candidate_proof_bits": 32,
+      "canonical": true,
+      "grammar": [
+        "xor",
+        "and",
+        "or",
+        "not",
+        "sadd",
+        "ssub",
+        "uadd",
+        "usub",
+        "shl12",
+        "ashr20",
+        "shr20"
+      ],
+      "length": 8,
+      "budget": 9,
+      "extra_constants": 0,
+      "scope": "SSA semantics; fixed per-op costs; optimistic constants/register availability; no hardware validation",
+      "solver_timeout_seconds": 180,
+      "source_sha256": "b273863e57e1d4f6a84233a0bc6a3f28668bd27a55edcd016376f2fa5502e641",
+      "iterations": [
+        {
+          "iteration": 0,
+          "result": "unknown",
+          "seconds": 180.038
+        }
+      ],
+      "status": "synthesis_unknown",
+      "reason": "backend terminated",
+      "seconds": 180.038,
+      "examples": [
+        [
+          0,
+          0,
+          4294967295
+        ],
+        [
+          4294967295,
+          1,
+          1640531526
+        ],
+        [
+          2147483647,
+          1,
+          3281063053
+        ],
+        [
+          2147483648,
+          2147483648,
+          626627284
+        ],
+        [
+          4294967295,
+          4294967295,
+          2267158811
+        ],
+        [
+          1,
+          2,
+          3907690338
+        ],
+        [
+          2147483648,
+          2147483647,
+          1253254569
+        ],
+        [
+          0,
+          4294967295,
+          2893786096
+        ],
+        [
+          4294967294,
+          3,
+          239350327
+        ],
+        [
+          2147483648,
+          4294967295,
+          1879881854
+        ],
+        [
+          2147483647,
+          2147483647,
+          3520413381
+        ],
+        [
+          2147483648,
+          1,
+          865977612
+        ]
+      ]
+    },
+    {
+      "z3": "5.4.1",
+      "backend": "boolector",
+      "task": "add-xor-rotate",
+      "rotate": 16,
+      "word_bits": 32,
+      "candidate_proof_bits": 32,
+      "canonical": true,
+      "encoding": "mux",
+      "grammar": [
+        "xor",
+        "and",
+        "or",
+        "not",
+        "sadd",
+        "ssub",
+        "uadd",
+        "usub",
+        "rol16"
+      ],
+      "length": 6,
+      "budget": 7,
+      "extra_constants": 0,
+      "scope": "SSA semantics; fixed per-op costs; optimistic constants/register availability; no hardware validation",
+      "solver_timeout_seconds": 180,
+      "source_sha256": "a246ee3ffa8f212d31211692412f17a4149e8b127d646d6d36635f7b64ac4c51",
+      "iterations": [
+        {
+          "iteration": 0,
+          "result": "unknown",
+          "seconds": 180.034
+        }
+      ],
+      "status": "synthesis_unknown",
+      "reason": "backend terminated",
+      "seconds": 180.034,
+      "examples": [
+        [
+          0,
+          0,
+          4294967295
+        ],
+        [
+          4294967295,
+          1,
+          1640531526
+        ],
+        [
+          2147483647,
+          1,
+          3281063053
+        ],
+        [
+          2147483648,
+          2147483648,
+          626627284
+        ],
+        [
+          4294967295,
+          4294967295,
+          2267158811
+        ],
+        [
+          1,
+          2,
+          3907690338
+        ],
+        [
+          2147483648,
+          2147483647,
+          1253254569
+        ],
+        [
+          0,
+          4294967295,
+          2893786096
+        ],
+        [
+          4294967294,
+          3,
+          239350327
+        ],
+        [
+          2147483648,
+          4294967295,
+          1879881854
+        ],
+        [
+          2147483647,
+          2147483647,
+          3520413381
+        ],
+        [
+          2147483648,
+          1,
+          865977612
+        ]
+      ]
+    },
+    {
+      "z3": "5.4.1",
+      "backend": "boolector",
+      "task": "add-xor-rotate",
+      "rotate": 16,
+      "word_bits": 32,
+      "candidate_proof_bits": 32,
+      "canonical": true,
+      "encoding": "mux",
+      "seed_examples": 2,
+      "grammar": [
+        "xor",
+        "and",
+        "or",
+        "not",
+        "sadd",
+        "ssub",
+        "uadd",
+        "usub",
+        "rol16"
+      ],
+      "length": 6,
+      "budget": 7,
+      "extra_constants": 0,
+      "scope": "SSA semantics; fixed per-op costs; optimistic constants/register availability; no hardware validation",
+      "solver_timeout_seconds": 120,
+      "source_sha256": "982b969cf2139f31eed485cbb9f4cfd5fba21d4857c4820c679216a0091e23a9",
+      "iterations": [
+        {
+          "iteration": 0,
+          "result": "sat",
+          "seconds": 0.104,
+          "program": {
+            "steps": [
+              [
+                "rol16",
+                2,
+                0
+              ],
+              [
+                "xor",
+                7,
+                7
+              ],
+              [
+                "sadd",
+                8,
+                8
+              ],
+              [
+                "xor",
+                9,
+                9
+              ],
+              [
+                "xor",
+                10,
+                10
+              ],
+              [
+                "uadd",
+                11,
+                11
+              ]
+            ],
+            "outputs": [
+              12,
+              7
+            ],
+            "constants": []
+          },
+          "verification": "counterexample",
+          "counterexample": [
+            4276299223,
+            933040467,
+            2348795603
+          ]
+        },
+        {
+          "iteration": 1,
+          "result": "sat",
+          "seconds": 10.721,
+          "program": {
+            "steps": [
+              [
+                "sadd",
+                0,
+                1
+              ],
+              [
+                "ssub",
+                7,
+                6
+              ],
+              [
+                "and",
+                8,
+                8
+              ],
+              [
+                "sadd",
+                2,
+                6
+              ],
+              [
+                "xor",
+                7,
+                10
+              ],
+              [
+                "rol16",
+                11,
+                0
+              ]
+            ],
+            "outputs": [
+              9,
+              12
+            ],
+            "constants": []
+          },
+          "verification": "counterexample",
+          "counterexample": [
+            2289306431,
+            2148271363,
+            134230083
+          ]
+        },
+        {
+          "iteration": 2,
+          "result": "sat",
+          "seconds": 4.612,
+          "program": {
+            "steps": [
+              [
+                "ssub",
+                6,
+                0
+              ],
+              [
+                "usub",
+                1,
+                6
+              ],
+              [
+                "usub",
+                8,
+                7
+              ],
+              [
+                "xor",
+                2,
+                9
+              ],
+              [
+                "rol16",
+                10,
+                0
+              ],
+              [
+                "sadd",
+                6,
+                11
+              ]
+            ],
+            "outputs": [
+              9,
+              12
+            ],
+            "constants": []
+          },
+          "verification": "counterexample",
+          "counterexample": [
+            1946157056,
+            1556161027,
+            2
+          ]
+        },
+        {
+          "iteration": 3,
+          "result": "sat",
+          "seconds": 17.824,
+          "program": {
+            "steps": [
+              [
+                "uadd",
+                0,
+                1
+              ],
+              [
+                "xor",
+                0,
+                7
+              ],
+              [
+                "usub",
+                1,
+                8
+              ],
+              [
+                "sadd",
+                7,
+                9
+              ],
+              [
+                "xor",
+                2,
+                10
+              ],
+              [
+                "rol16",
+                11,
+                0
+              ]
+            ],
+            "outputs": [
+              10,
+              12
+            ],
+            "constants": []
+          },
+          "verification": "counterexample",
+          "counterexample": [
+            3391102975,
+            3051347968,
+            2147483651
+          ]
+        },
+        {
+          "iteration": 4,
+          "result": "sat",
+          "seconds": 18.726,
+          "program": {
+            "steps": [
+              [
+                "xor",
+                1,
+                4
+              ],
+              [
+                "xor",
+                2,
+                4
+              ],
+              [
+                "sadd",
+                0,
+                7
+              ],
+              [
+                "xor",
+                4,
+                9
+              ],
+              [
+                "xor",
+                8,
+                9
+              ],
+              [
+                "rol16",
+                11,
+                0
+              ]
+            ],
+            "outputs": [
+              10,
+              12
+            ],
+            "constants": []
+          },
+          "verification": "counterexample",
+          "counterexample": [
+            1927199485,
+            3170843903,
+            4022319100
+          ]
+        },
+        {
+          "iteration": 5,
+          "result": "unknown",
+          "seconds": 120.018
+        }
+      ],
+      "status": "synthesis_unknown",
+      "reason": "backend terminated",
+      "seconds": 172.157,
+      "examples": [
+        [
+          0,
+          0,
+          4294967295
+        ],
+        [
+          4294967295,
+          1,
+          1640531526
+        ],
+        [
+          4276299223,
+          933040467,
+          2348795603
+        ],
+        [
+          2289306431,
+          2148271363,
+          134230083
+        ],
+        [
+          1946157056,
+          1556161027,
+          2
+        ],
+        [
+          3391102975,
+          3051347968,
+          2147483651
+        ],
+        [
+          1927199485,
+          3170843903,
+          4022319100
+        ]
+      ]
+    }
+  ]
+}

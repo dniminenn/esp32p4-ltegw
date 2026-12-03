@@ -72,8 +72,15 @@ impl Table {
     /// From r^4, r^3, r^2 and r, each below 2^131.
     pub(crate) fn new(powers: &[N; 4]) -> Table {
         let mut t = Table::ZERO;
-        let mut add = [0u64; 5];
-        for (k, (rows, tops)) in t.rows.iter_mut().zip(t.tops.iter_mut()).enumerate() {
+        t.set_powers(powers);
+        t
+    }
+
+    /// Builds in the caller's storage, avoiding a 624-byte return-value copy on the firmware target.
+    #[inline(never)]
+    pub(crate) fn set_powers(&mut self, powers: &[N; 4]) {
+        let mut add = [0u32; 5];
+        for (k, (rows, tops)) in self.rows.iter_mut().zip(self.tops.iter_mut()).enumerate() {
             let mut x = powers.get(k).copied().unwrap_or([0; 5]);
             for (row, top) in rows.iter_mut().zip(tops.iter_mut()) {
                 *row = lanes(&x);
@@ -82,20 +89,21 @@ impl Table {
             }
             // x is now r^k 2^128.
             if k == 0 {
-                t.row8 = lanes(&x);
-                t.top8 = x[4];
+                self.row8 = lanes(&x);
+                self.top8 = x[4];
             }
+            // Sum in radix 2^32 as we go: only five live words, instead of five u64 sums.
+            // Each shifted power is below 2^131, so their sum fits comfortably in five words.
+            let mut carry = false;
             for (a, w) in add.iter_mut().zip(x) {
-                *a += u64::from(w);
+                let (v, c0) = a.overflowing_add(w);
+                let (v, c1) = v.overflowing_add(u32::from(carry));
+                *a = v;
+                carry = c0 || c1;
             }
         }
-        let mut carry = 0u64;
-        for (o, a) in t.add.iter_mut().zip(add) {
-            let v = a + carry;
-            *o = v as u32;
-            carry = v >> 32;
-        }
-        t
+        self.add = add;
+        self._pad = [0; 2];
     }
 
     /// For the key half `r` as it comes out of the keystream, before clamping. A unit's test uses this.

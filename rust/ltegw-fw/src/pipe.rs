@@ -311,9 +311,9 @@ pub struct Pipeline {
     /// The encrypting direction's slots.
     pub enc_buf: [EncBuf; WINDOW],
     /// An inner packet padded for a local cipher step.
-    pad: [u8; INNER_MAX],
+    pad: Skewed<0, INNER_MAX>,
     pub link: Link,
-    /// Packets known to be queued behind the one being prepared.
+    /// Backlog hint for the packet being prepared: nonzero when more work is known to be queued.
     pub behind: usize,
     pub offload: Offload,
     /// The vector unit of the gateway's core, for the cipher steps run here.
@@ -332,7 +332,7 @@ impl Pipeline {
             dec: Lane::new(),
             enc: Lane::new(),
             enc_buf: [EncBuf::ZERO; WINDOW],
-            pad: [0; INNER_MAX],
+            pad: Skewed::ZERO,
             link: Link::new(),
             behind: 0,
             offload: Offload::Auto,

@@ -612,11 +612,13 @@ impl<P: Platform> NetSide<'_, '_, P> {
         for (c, i) in cache.iter_mut().zip(0u32..) {
             *c = self.p.cache_count(i);
         }
+        let trial = self.p.ota_on_trial();
         let worker_stack = self.p.worker_stack_free();
         let worker_vector = self.p.worker_vector();
         let f = &*self.f;
         let ts = f.tunnel.as_ref().map(|t| t.stats()).unwrap_or_default();
         let mut w = Lines { out, at: n };
+        w.line(format_args!("lte_gw_ota_trial {}", u8::from(trial)));
         w.line(format_args!(
             "lte_gw_task_stack_free_min_bytes {stack_free}"
         ));
@@ -650,6 +652,10 @@ impl<P: Platform> NetSide<'_, '_, P> {
         w.line(format_args!(
             "lte_gw_tunnel_send_failed_total {}",
             f.n.tun_send_failed
+        ));
+        w.line(format_args!(
+            "lte_gw_eth_tx_failed_total {}",
+            f.stack_stats.tx_failed
         ));
         w.line(format_args!(
             "lte_gw_udp_send_failed_total {}",
@@ -809,8 +815,8 @@ impl<P: Platform> Host for NetSide<'_, '_, P> {
                 self.f.log.render(out)
             }
             Page::Version => {
-                // Only the admin host is served this page: reading it is what confirms an image on trial.
-                self.f.confirm_asked = true;
+                // Profiling images must always roll back, even if an admin reads this page.
+                self.f.confirm_asked = !cfg!(feature = "prof");
                 let mut label = [0u8; 16];
                 let n = self.p.ota_running_label(&mut label).min(label.len());
                 let state = if self.p.ota_on_trial() {

@@ -28,7 +28,13 @@ RV32CC ?= clang --target=riscv32-unknown-elf -march=rv32imafc -mabi=ilp32f
 .PHONY: all lib fuzzlib firmware-build rust-tests layout fuzz clean \
 	$(addprefix test_,$(TESTS)) $(addprefix fuzz_,$(FUZZERS))
 
-all: firmware-build rust-tests layout $(addprefix test_,$(TESTS))
+all: firmware-build rust-tests layout $(addprefix test_,$(TESTS)) test_worker_ring
+
+.PHONY: test_worker_ring
+test_worker_ring:
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -pthread -o $(OUT)/test_worker_ring test_worker_ring.c
+	$(OUT)/test_worker_ring
 
 lib:
 	$(CARGO) rustc $(CRATE) $(STATICLIB)
