@@ -11,7 +11,7 @@ use crate::inbox::{Inbox, Item};
 use crate::log::Log;
 use crate::pipe::{
     BACKOFF_MS, DEPTH, DecBuf, DecBufs, Dir, MSG_MAX, Pipeline, RX_AT, State, WAIT_US, WINDOW,
-    before, wipe,
+    before,
 };
 use crate::platform::{Platform, UsbEv};
 use crate::prof::{Count, Prof, Stage};
@@ -30,7 +30,7 @@ use ltegw_ip::{Stack, Storage};
 use ltegw_sig::Verifier;
 use ltegw_usb::{Driver, Event};
 use ltegw_wg::job::RESULT_HEADER;
-use ltegw_wg::{Job, Kind, Outcome, Received, Tunnel};
+use ltegw_wg::{Kind, Outcome, Received, Tunnel};
 
 /// Longest wait for USB events in one iteration; an Ethernet frame ends it early.
 pub const WAIT_MS: u32 = 2;
@@ -71,8 +71,9 @@ pub struct Mem<'a> {
     pub usb_data: [u8; USB_DATA],
     pub frame: [u8; FRAME],
     pub plain: [u8; PLAIN],
-    /// Results from the worker.
-    pub rx: [u8; PLAIN],
+    /// The cipher benchmark's second buffer.
+    #[cfg(feature = "prof")]
+    pub bench: [u8; PLAIN],
 }
 
 impl Default for Mem<'_> {
@@ -98,7 +99,8 @@ impl Mem<'_> {
             usb_data: [0; USB_DATA],
             frame: [0; FRAME],
             plain: [0; PLAIN],
-            rx: [0; PLAIN],
+            #[cfg(feature = "prof")]
+            bench: [0; PLAIN],
         }
     }
 }
@@ -237,7 +239,6 @@ pub struct Gateway<'a> {
     frame: &'a mut [u8; FRAME],
     plain: &'a mut [u8; PLAIN],
     dec: &'a mut DecBufs,
-    rx: &'a mut [u8; PLAIN],
     ntp: bool,
     start_ms: u64,
     next_tick_ms: u64,
@@ -339,7 +340,8 @@ pub fn boot<'a, P: Platform>(p: &mut P, mem: &'a mut Mem<'a>) -> Mode<'a> {
         usb_data,
         frame,
         plain,
-        rx,
+        #[cfg(feature = "prof")]
+        bench,
     } = mem;
     let n = p.log_start(log.prev_mut());
     log.set_prev_len(n);
@@ -574,7 +576,7 @@ pub fn boot<'a, P: Platform>(p: &mut P, mem: &'a mut Mem<'a>) -> Mode<'a> {
             p,
             |p| p.now_us(),
             plain.as_mut_slice(),
-            rx.as_mut_slice(),
+            bench.as_mut_slice(),
         );
         let (log, e) = (&mut *f.log, &f.pipe.vector);
         crate::bench::lines(1, e, b, &mut |a| {
@@ -585,7 +587,7 @@ pub fn boot<'a, P: Platform>(p: &mut P, mem: &'a mut Mem<'a>) -> Mode<'a> {
             p,
             |p| p.now_us(),
             plain.as_mut_slice(),
-            rx.as_mut_slice(),
+            bench.as_mut_slice(),
         ) {
             let log = &mut *f.log;
             log.write(
@@ -606,8 +608,6 @@ pub fn boot<'a, P: Platform>(p: &mut P, mem: &'a mut Mem<'a>) -> Mode<'a> {
                 );
             }
         }
-        wipe(plain.as_mut_slice());
-        wipe(rx.as_mut_slice());
     }
     f.pipe.link.started = p.worker_start(MSG_MAX, DEPTH);
     if f.pipe.link.started {
@@ -636,7 +636,6 @@ pub fn boot<'a, P: Platform>(p: &mut P, mem: &'a mut Mem<'a>) -> Mode<'a> {
         frame,
         plain,
         dec,
-        rx,
         ntp: s.ntp_ip != 0,
         start_ms: now_ms,
         next_tick_ms: now_ms + TICK_MS,
@@ -823,8 +822,10 @@ impl Gateway<'_> {
             plain: self.plain,
             dec: self.dec,
         };
-        self.stack.input(now, frame, &mut host);
-        self.next_poll_ms = now + self.stack.poll_delay_ms(now);
+        // A tunnel datagram goes past the IP stack and leaves its timers where they were.
+        if self.stack.input(now, frame, &mut host) {
+            self.next_poll_ms = now + self.stack.poll_delay_ms(now);
+        }
         self.flush(p);
         self.f.prof.add(p, Stage::Input, m);
     }
@@ -1150,7 +1151,7 @@ enum Taken {
 
 impl Gateway<'_> {
     /// Commits finished packets in their order and takes the worker's results until `need` is met. A wait on the
-    /// worker lasts at most WAIT_US without a result; then its jobs are done here.
+    /// worker lasts at most WAIT_US without a result; then the packets it holds are dropped.
     fn pump<P: Platform>(&mut self, p: &mut P, need: Need) {
         let mut deadline: Option<u64> = None;
         let mut sent = 0;
@@ -1187,15 +1188,15 @@ impl Gateway<'_> {
         }
     }
 
-    /// Commits, oldest first, every packet whose cipher step is done or must now be done here.
+    /// Commits, oldest first, every packet whose cipher step was done here, and drops those the worker lost.
     fn commit_ready<P: Platform>(&mut self, p: &mut P, sent: &mut usize) {
         loop {
             let mut any = false;
             while let Some((i, st, t)) = self.f.pipe.enc.head() {
-                let (r, local) = match st {
+                let r = match st {
                     State::Worker { .. } => break,
-                    State::Done(r) => (r, true),
-                    State::Lost(len) => (self.run_lost(p, Dir::Encrypt, i, len), false),
+                    State::Done(r) => r,
+                    State::Lost => None,
                 };
                 self.f.pipe.enc.pop();
                 any = true;
@@ -1205,12 +1206,7 @@ impl Gateway<'_> {
                     .tunnel
                     .as_mut()
                     .is_some_and(|tun| tun.commit_send(now, t, r.is_some()).is_ok());
-                let len = r.unwrap_or(0);
-                let d = if local {
-                    self.f.pipe.enc_buf.get(i).and_then(|b| b.get(..len))
-                } else {
-                    self.plain.get(..len)
-                };
+                let d = r.and_then(|len| self.f.pipe.enc_buf.get(i).and_then(|b| b.get(..len)));
                 if ok
                     && let Some(d) = d
                     && self
@@ -1225,23 +1221,23 @@ impl Gateway<'_> {
                 }
             }
             while let Some((i, st, t)) = self.f.pipe.dec.head() {
-                let (r, local) = match st {
+                let r = match st {
                     State::Worker { .. } => break,
-                    State::Done(r) => (r, true),
-                    State::Lost(len) => (self.run_lost(p, Dir::Decrypt, i, len), false),
+                    State::Done(r) => Some(r),
+                    State::Lost => None,
                 };
                 self.f.pipe.dec.pop();
                 any = true;
+                // A packet the worker lost is gone; nothing of it reaches the tunnel's state.
+                let Some(r) = r else {
+                    continue;
+                };
                 let now = self.f.now_ms();
                 let h = TETHER_HEADROOM;
-                let buf: &mut [u8] = if local {
-                    match self.dec.get_mut(i) {
-                        Some(b) => b,
-                        None => continue,
-                    }
-                } else {
-                    self.plain
+                let Some(buf) = self.dec.get_mut(i) else {
+                    continue;
                 };
+                let buf: &mut [u8] = buf;
                 let opened = r.and_then(|n| buf.get(h..h + n));
                 let res = match self.f.tunnel.as_mut() {
                     Some(tun) => tun.commit_receive(now, t, opened),
@@ -1257,92 +1253,65 @@ impl Gateway<'_> {
         }
     }
 
-    /// Runs here a job the worker was given up on, from the message kept in its slot; the output goes to `plain`.
-    fn run_lost<P: Platform>(
-        &mut self,
-        p: &mut P,
-        dir: Dir,
-        i: usize,
-        len: usize,
-    ) -> Option<usize> {
-        let m = Prof::mark(p);
-        let (slot, out) = match dir {
-            Dir::Decrypt => (
-                &mut self.dec.get_mut(i)?[..],
-                self.plain.get_mut(TETHER_HEADROOM..)?,
-            ),
-            Dir::Encrypt => (
-                &mut self.f.pipe.enc_buf.get_mut(i)?[..],
-                &mut self.plain[..],
-            ),
-        };
-        let r = slot
-            .get(..len)
-            .and_then(Job::decode)
-            .and_then(|(_, job, input)| {
-                ltegw_wg::run_with(&mut self.f.pipe.vector.source(p), &job, input, out)
-            });
-        wipe(slot);
-        let stage = match dir {
-            Dir::Decrypt => Stage::Decrypt,
-            Dir::Encrypt => Stage::Encrypt,
-        };
-        self.f.prof.add(p, stage, m);
-        self.f.pipe.count_local(dir);
-        r
-    }
-
-    /// One result from the worker, if one comes within `wait_ms`: checked against the oldest job it holds, which is
-    /// then the oldest packet of its direction, and committed.
+    /// One result from the worker, if one comes within `wait_ms`, used where it lies in the worker's ring.
     fn take_result<P: Platform>(&mut self, p: &mut P, wait_ms: u32, sent: &mut usize) -> Taken {
         let m = Prof::mark(p);
-        let n = match self.rx.get_mut(RX_AT..) {
-            Some(b) => p.worker_recv(b, wait_ms),
-            None => 0,
-        };
-        if wait_ms > 0 {
-            self.f.prof.add(p, Stage::WorkerWait, m);
+        let r = p.worker_recv(wait_ms, RX_AT, |p, rx, n| {
+            if wait_ms > 0 {
+                self.f.prof.add(p, Stage::WorkerWait, m);
+            }
+            self.result(p, rx, n)
+        });
+        match r {
+            Some((taken, out)) => {
+                // Not inside the loan: this may poll the stack, whose input can come back for a result.
+                if out {
+                    self.sent(p, sent);
+                }
+                taken
+            }
+            None => {
+                if wait_ms > 0 {
+                    self.f.prof.add(p, Stage::WorkerWait, m);
+                }
+                Taken::Nothing
+            }
         }
-        if n == 0 {
-            return Taken::Nothing;
-        }
-        let o = self.rx.get(RX_AT..RX_AT + n).and_then(Outcome::decode);
+    }
+
+    /// Checks a result of `n` bytes at `rx[RX_AT..]` against the oldest job the worker holds, which is then the
+    /// oldest packet of its direction, and commits it. True with a datagram left in the IP stack's socket.
+    fn result<P: Platform>(&mut self, p: &mut P, rx: &mut [u8], n: usize) -> (Taken, bool) {
+        let o = rx.get(RX_AT..RX_AT + n).and_then(Outcome::decode);
         let front = self.f.pipe.link.oldest();
         let (Some(o), Some(front)) = (o, front) else {
             self.give_up(p, true);
-            return Taken::Progress;
+            return (Taken::Progress, false);
         };
         if before(o.seq, front.seq) {
             let s = &mut self.f.pipe.link.stats;
             s.late = s.late.wrapping_add(1);
-            return Taken::Late;
+            return (Taken::Late, false);
         }
         let pipe = &self.f.pipe;
+        let held = State::Worker { seq: o.seq };
         let fits = match front.dir {
             Dir::Decrypt => pipe.dec.head().is_some_and(|(i, st, t)| {
                 i == front.slot
-                    && st
-                        == State::Worker {
-                            seq: o.seq,
-                            len: worker_len(st),
-                        }
+                    && st == held
                     && o.kind == Kind::Open
                     && o.len.is_none_or(|l| l == t.plain_len())
             }),
             Dir::Encrypt => pipe.enc.head().is_some_and(|(i, st, t)| {
                 i == front.slot
-                    && st
-                        == State::Worker {
-                            seq: o.seq,
-                            len: worker_len(st),
-                        }
+                    && st == held
                     && o.kind == Kind::Seal
                     && o.len.is_none_or(|l| l == t.datagram_len())
             }),
         };
         if o.seq != front.seq || !fits {
             self.give_up(p, true);
-            return Taken::Progress;
+            return (Taken::Progress, false);
         }
         if self.f.pipe.link.retry_at_ms.take().is_some() {
             info!(self.f.log, p, "gw", "cipher worker answering again");
@@ -1352,30 +1321,24 @@ impl Gateway<'_> {
         let h = TETHER_HEADROOM;
         match front.dir {
             Dir::Decrypt => {
-                let Some((i, _, t)) = self.f.pipe.dec.head() else {
-                    return Taken::Progress;
+                let Some((_, _, t)) = self.f.pipe.dec.head() else {
+                    return (Taken::Progress, false);
                 };
                 self.f.pipe.dec.pop();
-                if let Some(slot) = self.dec.get_mut(i) {
-                    wipe(slot);
-                }
-                let opened = o.len.and_then(|l| self.rx.get(h..h + l));
+                let opened = o.len.and_then(|l| rx.get(h..h + l));
                 let res = match self.f.tunnel.as_mut() {
                     Some(tun) => tun.commit_receive(now, t, opened),
                     None => Received::Nothing,
                 };
                 if let Received::Packet(n) = res {
-                    from_tunnel(&mut self.f, self.tether, p, &mut self.rx[..], n);
+                    from_tunnel(&mut self.f, self.tether, p, rx, n);
                 }
             }
             Dir::Encrypt => {
-                let Some((i, _, t)) = self.f.pipe.enc.head() else {
-                    return Taken::Progress;
+                let Some((_, _, t)) = self.f.pipe.enc.head() else {
+                    return (Taken::Progress, false);
                 };
                 self.f.pipe.enc.pop();
-                if let Some(slot) = self.f.pipe.enc_buf.get_mut(i) {
-                    wipe(slot);
-                }
                 let ok = self
                     .f
                     .tunnel
@@ -1383,7 +1346,7 @@ impl Gateway<'_> {
                     .is_some_and(|tun| tun.commit_send(now, t, o.len.is_some()).is_ok());
                 let at = RX_AT + RESULT_HEADER;
                 if ok
-                    && let Some(d) = o.len.and_then(|l| self.rx.get(at..at + l))
+                    && let Some(d) = o.len.and_then(|l| rx.get(at..at + l))
                     && self
                         .stack
                         .udp_direct(d, &mut |head, body| p.eth_tx_parts(head, body))
@@ -1392,11 +1355,11 @@ impl Gateway<'_> {
                     if !self.stack.udp_send(d) {
                         self.f.n.udp_send_failed = self.f.n.udp_send_failed.wrapping_add(1);
                     }
-                    self.sent(p, sent);
+                    return (Taken::Progress, true);
                 }
             }
         }
-        Taken::Progress
+        (Taken::Progress, false)
     }
 
     /// Counts a datagram handed to the IP stack and lets them leave before its socket fills.
@@ -1409,8 +1372,8 @@ impl Gateway<'_> {
         }
     }
 
-    /// Gives the worker up after a timeout or a bad message: its jobs are done here, and the gateway runs
-    /// single-core for BACKOFF_MS.
+    /// Gives the worker up after a timeout or a bad message: the packets it holds are dropped, and the gateway
+    /// runs single-core for BACKOFF_MS.
     fn give_up<P: Platform>(&mut self, p: &mut P, bad: bool) {
         let now = p.now_us() / 1000;
         self.f.pipe.give_up(now);
@@ -1428,13 +1391,6 @@ impl Gateway<'_> {
             "cipher worker {why}, running single-core for {} s",
             BACKOFF_MS / 1000
         );
-    }
-}
-
-fn worker_len(st: State) -> usize {
-    match st {
-        State::Worker { len, .. } => len,
-        _ => 0,
     }
 }
 
@@ -1457,7 +1413,8 @@ pub fn run<P: Platform>(p: &mut P) -> ! {
         usb_data: [0; USB_DATA],
         frame: [0; FRAME],
         plain: [0; PLAIN],
-        rx: [0; PLAIN],
+        #[cfg(feature = "prof")]
+        bench: [0; PLAIN],
     };
     match boot(p, &mut mem) {
         Mode::Offline(mut o) => loop {

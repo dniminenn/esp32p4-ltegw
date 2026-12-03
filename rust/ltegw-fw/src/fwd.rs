@@ -697,6 +697,7 @@ impl<P: Platform> NetSide<'_, '_, P> {
         w.line(format_args!("lte_gw_worker_late_total {}", ps.late));
         w.line(format_args!("lte_gw_worker_bad_total {}", ps.bad));
         w.line(format_args!("lte_gw_worker_refused_total {}", ps.refused));
+        w.line(format_args!("lte_gw_worker_lost_total {}", ps.lost));
         w.line(format_args!("lte_gw_cipher_window_full_total {}", ps.full));
         w.line(format_args!(
             "lte_gw_worker_in_use {}",

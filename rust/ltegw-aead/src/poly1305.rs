@@ -143,8 +143,6 @@ impl Poly1305 {
         let r3 = x.h();
         x.block([0; 4], 0);
         let r4 = x.h();
-        x = Poly1305::default();
-        core::hint::black_box(&mut x);
         [r4, r3, r2, r1]
     }
 

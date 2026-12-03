@@ -536,11 +536,7 @@ pub struct Source<'a, V: VectorUnit> {
 impl<V: VectorUnit> Keystream for Source<'_, V> {
     fn blocks(&mut self, key: &[u32; 8], nonce: &[u32; 3], counter: u32, out: &mut [Block]) {
         if self.e.health == Health::On && out.len() >= MIN_BLOCKS {
-            let mut s = state(key, nonce, counter);
-            let done = self.v.chacha20_blocks(&s, out);
-            s = Block::ZERO;
-            core::hint::black_box(&mut s);
-            if done {
+            if self.v.chacha20_blocks(&state(key, nonce, counter), out) {
                 return;
             }
             self.e.refused();
@@ -568,11 +564,8 @@ impl<V: VectorUnit> Keystream for Source<'_, V> {
         if !self.e.xor() {
             return false;
         }
-        let mut s = state(key, nonce, 0);
-        let done = self.v.chacha20_xor(&s, input, output, edge, tail);
-        s = Block::ZERO;
-        core::hint::black_box(&mut s);
-        done
+        self.v
+            .chacha20_xor(&state(key, nonce, 0), input, output, edge, tail)
     }
 
     fn poly_chunks(&mut self, h: &mut [u32; 5], table: &Table, data: &[u8]) -> usize {

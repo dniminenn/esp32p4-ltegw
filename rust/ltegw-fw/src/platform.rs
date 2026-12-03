@@ -154,11 +154,21 @@ pub trait Platform: UsbPort + Store + VectorUnit {
     /// Starts the cipher worker task on the other core, with a ring of slots each way that holds `depth` messages
     /// of up to `msg_max` bytes. False when it could not be made.
     fn worker_start(&mut self, msg_max: usize, depth: usize) -> bool;
-    /// Copies a job message to the worker. Never blocks: false when its buffer is full or there is no worker.
-    fn worker_send(&mut self, msg: &[u8]) -> bool;
-    /// The worker's next result message into `out`, which holds `msg_max` bytes or more. Blocks for at most
-    /// `wait_ms`; 0 when nothing came.
-    fn worker_recv(&mut self, out: &mut [u8], wait_ms: u32) -> usize;
+    /// Hands the worker a job message that `fill` writes into the worker's next slot, `msg_max` bytes, returning its
+    /// length. Never blocks. False, with `fill` not called, when the worker's buffer is full or there is no worker;
+    /// false also when `fill` returned None, and then nothing was handed over.
+    fn worker_send(&mut self, fill: impl FnOnce(&mut [u8]) -> Option<usize>) -> bool;
+    /// Lends the worker's next result message to `take` where it lies: a buffer of `head + msg_max` bytes with the
+    /// message `head` bytes in, and the message's length. Blocks for at most `wait_ms`; None, with `take` not
+    /// called, when nothing came.
+    fn worker_recv<R>(
+        &mut self,
+        wait_ms: u32,
+        head: usize,
+        take: impl FnOnce(&mut Self, &mut [u8], usize) -> R,
+    ) -> Option<R>
+    where
+        Self: Sized;
     /// Least free stack the worker task has had, in bytes; 0 without a worker.
     fn worker_stack_free(&mut self) -> u32;
     /// The worker's last `vector::Engine::word`; 0 before it sent one.

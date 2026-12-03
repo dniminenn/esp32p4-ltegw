@@ -85,6 +85,8 @@ pub struct Stack<'a> {
     echo_at: u64,
     /// The hardware address the last datagram from the tunnel endpoint came from, and when.
     peer: Option<([u8; 6], u64)>,
+    /// The last frame taken by `input` went to the IP stack.
+    ran: bool,
 }
 
 /// The payload of a tunnel datagram that `classify` passed, when the frame needs nothing else from the IP stack:
@@ -215,12 +217,19 @@ impl<'a> Stack<'a> {
             echo_tokens: ECHO_BURST,
             echo_at: 0,
             peer: None,
+            ran: false,
         })
     }
 
     /// One received frame. It is untagged in place in VLAN mode, hence `&mut`. Replies go out through `host`
-    /// before this returns.
-    pub fn input<H: Host>(&mut self, now_ms: u64, frame: &mut [u8], host: &mut H) {
+    /// before this returns. True when the frame went to the IP stack: only then can `poll_delay_ms` have changed.
+    pub fn input<H: Host>(&mut self, now_ms: u64, frame: &mut [u8], host: &mut H) -> bool {
+        self.ran = false;
+        self.frame_in(now_ms, frame, host);
+        self.ran
+    }
+
+    fn frame_in<H: Host>(&mut self, now_ms: u64, frame: &mut [u8], host: &mut H) {
         self.tick(now_ms);
         inc(&mut self.stats.frames_in);
         let off = match untag(frame, self.cfg.vlan) {
@@ -263,6 +272,7 @@ impl<'a> Stack<'a> {
             Class::Filtered => return inc(&mut self.stats.filtered),
         };
         inc(counter);
+        self.ran = true;
         self.run(Some(f), host);
     }
 

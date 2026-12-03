@@ -197,9 +197,13 @@ unsafe extern "C" {
     #[cfg(feature = "gateway")]
     safe fn shim_worker_start(msg_max: u32, depth: u32) -> i32;
     #[cfg(feature = "gateway")]
-    fn shim_worker_send(unused: u32, msg: *const u8, len: usize) -> i32;
+    fn shim_worker_reserve(cap: *mut usize) -> *mut u8;
     #[cfg(feature = "gateway")]
-    fn shim_worker_recv(wait_ms: u32, out: *mut u8, cap: usize) -> i32;
+    fn shim_worker_commit(len: usize);
+    #[cfg(feature = "gateway")]
+    fn shim_worker_peek(wait_ms: u32, head: u32, len: *mut usize, cap: *mut usize) -> *mut u8;
+    #[cfg(feature = "gateway")]
+    fn shim_worker_done();
     #[cfg(feature = "gateway")]
     fn shim_worker_take(wait_ms: u32, out: *mut u8, cap: usize) -> i32;
     #[cfg(feature = "gateway")]
@@ -918,11 +922,58 @@ impl Platform for Board {
             _ => false,
         }
     }
-    fn worker_send(&mut self, msg: &[u8]) -> bool {
-        put(shim_worker_send, 0, msg) == 0
+    fn worker_send(&mut self, fill: impl FnOnce(&mut [u8]) -> Option<usize>) -> bool {
+        let mut cap = 0usize;
+        // SAFETY: only the gateway task constructs Board. `cap` is a valid out-parameter for this call. A non-null
+        // return is a C ring slot of `cap` bytes that the shim keeps from the worker until commit.
+        // NO SAFE ALTERNATIVE: the C-owned ring slot must cross the boundary as a pointer and a length.
+        let slot = unsafe { shim_worker_reserve(&mut cap) };
+        if slot.is_null() {
+            return false;
+        }
+        let n = if cap == crate::pipe::MSG_MAX {
+            // SAFETY: the reserved slot holds cap initialized bytes, has no other reader or writer, and stays
+            // unpublished until commit. This reference ends when `fill` returns.
+            // NO SAFE ALTERNATIVE: forming a slice over the C allocation requires a raw-pointer conversion.
+            let out = unsafe { core::slice::from_raw_parts_mut(slot, cap) };
+            fill(out).filter(|n| *n <= cap).unwrap_or(0)
+        } else {
+            0
+        };
+        // SAFETY: the slice reference has ended. n is zero, which gives the slot back, or within its capacity.
+        // NO SAFE ALTERNATIVE: the shim owns the ring cursors and must publish at this C boundary.
+        unsafe { shim_worker_commit(n) };
+        n > 0
     }
-    fn worker_recv(&mut self, out: &mut [u8], wait_ms: u32) -> usize {
-        count(fill(shim_worker_recv, wait_ms, out), out.len())
+    fn worker_recv<R>(
+        &mut self,
+        wait_ms: u32,
+        head: usize,
+        take: impl FnOnce(&mut Self, &mut [u8], usize) -> R,
+    ) -> Option<R> {
+        let (mut len, mut cap) = (0usize, 0usize);
+        let lead = u32::try_from(head).ok()?;
+        // SAFETY: only the gateway task constructs Board. Both out-parameters are valid for this call. A non-null
+        // return is `head` bytes before a result in a C ring slot, with `head + cap` bytes from there that the
+        // shim keeps from the worker until done.
+        // NO SAFE ALTERNATIVE: the C-owned ring slot must cross the boundary as a pointer and lengths.
+        let buf = unsafe { shim_worker_peek(wait_ms, lead, &mut len, &mut cap) };
+        if buf.is_null() {
+            return None;
+        }
+        let r = if cap == crate::pipe::MSG_MAX && len > 0 && len <= cap {
+            // SAFETY: the lent slot holds head + cap initialized bytes from `buf` on, which the worker neither
+            // reads nor writes until done. This reference ends when `take` returns.
+            // NO SAFE ALTERNATIVE: forming a slice over the C allocation requires a raw-pointer conversion.
+            let b = unsafe { core::slice::from_raw_parts_mut(buf, head + cap) };
+            Some(take(self, b, len))
+        } else {
+            None
+        };
+        // SAFETY: the slice reference has ended; the shim may now let the worker reuse the slot.
+        // NO SAFE ALTERNATIVE: the shim owns the ring cursors and must release them at this C boundary.
+        unsafe { shim_worker_done() };
+        r
     }
     fn worker_stack_free(&mut self) -> u32 {
         shim_worker_stack_free()

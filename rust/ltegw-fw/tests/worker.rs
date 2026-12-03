@@ -1,9 +1,10 @@
 //! The cipher worker on a simulated board: packets keep their order whatever core does their cipher step and however
-//! the worker answers, and the gateway never waits on it for long.
+//! the worker answers, and the gateway never waits on it for long. A worker that is given up on costs the packets it
+//! held and no others.
 mod common;
 
 use common::*;
-use ltegw_fw::pipe::{Offload, PipeStats};
+use ltegw_fw::pipe::{DEPTH, Offload, PipeStats};
 use ltegw_wg::{Kind, Outcome};
 
 const NET: [u8; 4] = [9, 9, 9, 9];
@@ -78,6 +79,25 @@ fn delivered_in_order(r: &mut Rig, upto: u32) {
     assert_eq!(seqs(&r.router.got, false), want, "phone to tunnel");
 }
 
+/// Lets the traffic settle and checks that what arrived kept its order. Returns how many of the packets up to `upto`
+/// did not make the round trip: lost on the way to the phone, or their answers on the way back.
+fn missing_but_in_order(r: &mut Rig, upto: u32) -> u32 {
+    r.run_ms(300);
+    let phone = seqs(&r.b.phone.net.seen, true);
+    let router = seqs(&r.router.got, false);
+    assert!(
+        phone.is_sorted_by(|a, b| a < b),
+        "tunnel to phone {phone:?}"
+    );
+    assert!(
+        router.is_sorted_by(|a, b| a < b),
+        "phone to tunnel {router:?}"
+    );
+    assert!(phone.iter().all(|s| *s < upto), "{phone:?}");
+    assert!(router.iter().all(|s| phone.contains(s)), "{router:?}");
+    upto - router.len() as u32
+}
+
 fn stats(r: &mut Rig) -> PipeStats {
     r.gw().f.pipe.stats()
 }
@@ -147,13 +167,16 @@ fn order_kept_with_a_late_worker_out_of_step() {
         assert!(s.worker[0] > 0, "{s:?}");
         assert_eq!((s.timeouts, s.bad), (0, 0), "{s:?}");
     }
-    // Answers that come back two at a time the wrong way round give the worker up; the order still holds.
+    // Answers that come back two at a time the wrong way round give the worker up: the packets it held are lost,
+    // and the order of the others still holds.
     let mut r = rig(true, Offload::Always, &[300]);
     r.b.worker.swap = true;
     burst(&mut r, 0, 30, |_| 1000);
-    delivered_in_order(&mut r, 30);
+    let missing = missing_but_in_order(&mut r, 30);
     let s = stats(&mut r);
-    assert!(s.bad >= 1, "{s:?}");
+    assert_eq!(s.bad, 1, "{s:?}");
+    assert_eq!(missing, s.lost, "{s:?}");
+    assert!((1..=DEPTH as u32).contains(&s.lost), "{s:?}");
 }
 
 #[test]
@@ -161,14 +184,17 @@ fn a_silent_worker_times_out_and_is_retried_later() {
     let mut r = rig(true, Offload::Always, &[200]);
     r.b.worker.silent = true;
     burst(&mut r, 0, 12, |_| 1000);
-    delivered_in_order(&mut r, 12);
+    // The packets it was given are gone; the rest went through on this core.
+    let lost = DEPTH as u32;
+    assert_eq!(missing_but_in_order(&mut r, 12), lost);
     let s = stats(&mut r);
-    assert_eq!(s.timeouts, 1, "{s:?}");
+    assert_eq!((s.timeouts, s.lost), (1, lost), "{s:?}");
     assert_eq!(s.worker, [0, 0]);
     assert!(r.b.logged("cipher worker did not answer in time, running single-core for 5 s"));
     let m = metrics(&mut r);
     assert!(m.contains("lte_gw_worker_in_use 0\n"), "{m}");
     assert!(m.contains("lte_gw_worker_timeouts_total 1\n"));
+    assert!(m.contains(&format!("lte_gw_worker_lost_total {lost}\n")));
     // The wait was bounded: no pass of the loop took longer than a few milliseconds.
     let loop_max = r.gw().f.n.loop_max_us;
     assert!(loop_max < 10_000, "{loop_max} us");
@@ -177,17 +203,17 @@ fn a_silent_worker_times_out_and_is_retried_later() {
     r.b.worker.silent = false;
     let jobs = r.b.worker.jobs;
     burst(&mut r, 12, 12, |_| 1000);
-    delivered_in_order(&mut r, 24);
+    assert_eq!(missing_but_in_order(&mut r, 24), lost);
     assert_eq!(r.b.worker.jobs, jobs);
 
     // Retried after it: the jobs it held come back late and are dropped by their sequence numbers.
     r.run_ms(5_500);
     burst(&mut r, 24, 12, |_| 1000);
-    delivered_in_order(&mut r, 36);
+    assert_eq!(missing_but_in_order(&mut r, 36), lost);
     let s = stats(&mut r);
     assert!(s.worker[0] > 0 && s.worker[1] > 0, "{s:?}");
-    assert_eq!(s.late, ltegw_fw::pipe::DEPTH as u32, "{s:?}");
-    assert_eq!(s.timeouts, 1);
+    assert_eq!(s.late, lost, "{s:?}");
+    assert_eq!((s.timeouts, s.lost), (1, lost), "{s:?}");
     assert!(r.b.logged("cipher worker answering again"));
     assert!(metrics(&mut r).contains("lte_gw_worker_in_use 1\n"));
 }
@@ -210,8 +236,10 @@ fn bad_and_unexpected_results_give_the_worker_up() {
             _ => r.b.worker.lose = 1,
         }
         burst(&mut r, 0, 10, |_| 1000);
-        delivered_in_order(&mut r, 10);
+        let missing = missing_but_in_order(&mut r, 10);
         let s = stats(&mut r);
+        assert_eq!(missing, s.lost, "case {case}: {s:?}");
+        assert!((1..=DEPTH as u32).contains(&s.lost), "case {case}: {s:?}");
         if case < 3 {
             assert_eq!((s.bad, s.timeouts), (1, 0), "case {case}: {s:?}");
             assert!(r.b.logged("cipher worker sent a result that does not fit its job"));
@@ -327,6 +355,7 @@ fn metrics_show_the_worker() {
         "lte_gw_worker_late_total 0\n",
         "lte_gw_worker_bad_total 0\n",
         "lte_gw_worker_refused_total 0\n",
+        "lte_gw_worker_lost_total 0\n",
         "lte_gw_cipher_window_full_total 0\n",
         "lte_gw_wg_replaced_total 0\n",
         "lte_gw_worker_in_use 1\n",
@@ -341,7 +370,7 @@ fn metrics_show_the_worker() {
         s.worker[0]
     );
     assert!(s.worker[0] > 0 && m.contains(&worker_line), "{m}");
-    // No key is left in a slot of the encrypting direction once its packet is gone.
+    // No key is in a slot of the encrypting direction: a job is written only into the worker's ring.
     let jobs = r.b.worker.seen.clone();
     for job in &jobs {
         let key = &job[24..56];

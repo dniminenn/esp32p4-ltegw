@@ -4,8 +4,8 @@
 //! arrival order until each one's turn to be committed to the tunnel and sent on.
 //!
 //! The worker answers in the order it was given jobs, so results are matched against the oldest job it holds by
-//! sequence number. Anything else, or silence past `WAIT_US`, gives the worker up for `BACKOFF_MS`: its jobs are run
-//! here instead, and the gateway runs single-core until then.
+//! sequence number. Anything else, or silence past `WAIT_US`, gives the worker up for `BACKOFF_MS`: the packets it
+//! holds are dropped, and the gateway runs single-core until then.
 #![forbid(unsafe_code)]
 
 use crate::fwd::PLAIN;
@@ -27,8 +27,9 @@ pub const SEALED_MAX: usize = MAX_UDP_PAYLOAD - DATA_HEADER;
 pub const INNER_MAX: usize = MAX_UDP_PAYLOAD - DATA_OVERHEAD;
 /// The longest message either way: a job carrying the largest sealed datagram.
 pub const MSG_MAX: usize = JOB_HEADER + SEALED_MAX;
-/// One packet's room: its job message while the worker has it, or its output while it waits for its turn (a
-/// plaintext at `TETHER_HEADROOM`, ready for the tether, or a datagram at 0).
+/// One packet's room: the output of a cipher step done here, while it waits for its turn (a plaintext at
+/// `TETHER_HEADROOM`, ready for the tether, or a datagram at 0). A job for the worker is written straight into the
+/// worker's ring and keeps nothing here.
 pub const SLOT: usize = PLAIN;
 /// Where a result message is read, so that a plaintext lands at `TETHER_HEADROOM`.
 pub const RX_AT: usize = TETHER_HEADROOM - RESULT_HEADER;
@@ -42,6 +43,8 @@ const _: () = {
     assert!(SLOT >= MSG_MAX && SLOT >= TETHER_HEADROOM + SEALED_MAX - 16);
     assert!(SLOT >= JOB_HEADER + INNER_MAX && SLOT >= MAX_UDP_PAYLOAD);
     assert!(PLAIN - RX_AT >= MSG_MAX);
+    // The shim wipes the first 64 bytes of a job's ring slot, eight of them before the message: the header.
+    assert!(JOB_HEADER + 8 <= 64);
 };
 
 /// The decrypting direction's slots. They live beside the forwarding state rather than in it, so a decrypted packet
@@ -102,10 +105,10 @@ pub enum Dir {
 pub enum State {
     /// The cipher step ran here: the output's length, None when it failed.
     Done(Option<usize>),
-    /// The worker has it under this sequence number; the slot keeps the job message of `len` bytes.
-    Worker { seq: u32, len: usize },
-    /// The worker was given up on: run the job message of this length here when its turn comes.
-    Lost(usize),
+    /// The worker has it under this sequence number.
+    Worker { seq: u32 },
+    /// The worker was given up on while it had it: dropped when its turn comes.
+    Lost,
 }
 
 /// Packets of one direction in arrival order, in a ring of `WINDOW` slots.
@@ -157,9 +160,9 @@ impl<T: Copy> Lane<T> {
 
     fn lose(&mut self, i: usize) {
         if let Some(x) = self.state.get_mut(i)
-            && let State::Worker { len, .. } = *x
+            && let State::Worker { .. } = *x
         {
-            *x = State::Lost(len);
+            *x = State::Lost;
         }
     }
 
@@ -205,6 +208,8 @@ pub struct PipeStats {
     pub bad: u32,
     /// Jobs the worker's buffer had no room for, done here.
     pub refused: u32,
+    /// Packets dropped because the worker was given up on while it had them.
+    pub lost: u32,
     /// Packets dropped because their direction's window was full.
     pub full: u32,
 }
@@ -237,6 +242,7 @@ impl Link {
                 late: 0,
                 bad: 0,
                 refused: 0,
+                lost: 0,
                 full: 0,
             },
         }
@@ -264,7 +270,7 @@ impl Link {
         }
     }
 
-    /// Encodes the job into `buf`, where it stays until the result is in, and gives the worker a copy.
+    /// Encodes the job straight into the worker's next slot. No copy of it stays here.
     fn hand<P: Platform>(
         &mut self,
         p: &mut P,
@@ -272,15 +278,12 @@ impl Link {
         slot: usize,
         job: &Job,
         input: &[u8],
-        buf: &mut [u8],
     ) -> Option<State> {
         if self.n >= DEPTH {
             return None;
         }
         let seq = self.seq;
-        let len = job.encode(seq, input, buf)?;
-        if !buf.get(..len).is_some_and(|m| p.worker_send(m)) {
-            wipe(buf);
+        if !p.worker_send(|msg| job.encode(seq, input, msg)) {
             self.stats.refused = self.stats.refused.wrapping_add(1);
             return None;
         }
@@ -288,7 +291,7 @@ impl Link {
         let o = self.out.get_mut((self.head + self.n) % DEPTH)?;
         *o = Some(Out { dir, slot, seq });
         self.n += 1;
-        Some(State::Worker { seq, len })
+        Some(State::Worker { seq })
     }
 }
 
@@ -381,14 +384,14 @@ impl Pipeline {
         let Some(i) = self.dec.push(ticket) else {
             return self.full();
         };
-        let Some(buf) = bufs.get_mut(i) else {
-            return;
-        };
         if self.to_worker(now_ms, sealed.len())
-            && let Some(st) = self.link.hand(p, Dir::Decrypt, i, &job, sealed, buf)
+            && let Some(st) = self.link.hand(p, Dir::Decrypt, i, &job, sealed)
         {
             return self.dec.set(i, st);
         }
+        let Some(buf) = bufs.get_mut(i) else {
+            return;
+        };
         let m = Prof::mark(p);
         let r = buf
             .get_mut(TETHER_HEADROOM..)
@@ -411,13 +414,14 @@ impl Pipeline {
         let Some(i) = self.enc.push(ticket) else {
             return self.full();
         };
-        let worker = self.to_worker(now_ms, inner.len());
+        if self.to_worker(now_ms, inner.len())
+            && let Some(st) = self.link.hand(p, Dir::Encrypt, i, &job, inner)
+        {
+            return self.enc.set(i, st);
+        }
         let Some(buf) = self.enc_buf.get_mut(i) else {
             return;
         };
-        if worker && let Some(st) = self.link.hand(p, Dir::Encrypt, i, &job, inner, buf) {
-            return self.enc.set(i, st);
-        }
         let m = Prof::mark(p);
         let ks = &mut self.vector.source(p);
         let r = self.pad.get_mut(..job.input_len()).and_then(|pad| {
@@ -431,9 +435,10 @@ impl Pipeline {
         self.count_local(Dir::Encrypt);
     }
 
-    /// Gives the worker up: every job it holds is to be run here, and it is left alone until `now_ms + BACKOFF_MS`.
+    /// Gives the worker up: every packet it holds is lost, and it is left alone until `now_ms + BACKOFF_MS`.
     pub fn give_up(&mut self, now_ms: u64) {
         while let Some(o) = self.link.oldest() {
+            self.link.stats.lost = self.link.stats.lost.wrapping_add(1);
             match o.dir {
                 Dir::Decrypt => self.dec.lose(o.slot),
                 Dir::Encrypt => self.enc.lose(o.slot),

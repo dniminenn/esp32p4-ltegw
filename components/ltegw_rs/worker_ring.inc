@@ -106,26 +106,33 @@ static int32_t ring_put(struct ring *r, const uint8_t *msg, size_t len, uint32_t
 	return 0;
 }
 
+// True once a message waits at the tail, sleeping for at most `wait_ms`. Only the ring's reader calls this.
+static bool ring_wait(struct ring *r, uint32_t wait_ms)
+{
+	uint32_t t = r->tail;
+	if (t != __atomic_load_n(&r->head, __ATOMIC_ACQUIRE))
+		return true;
+	TickType_t wait = ticks(wait_ms);
+	if (!wait)
+		return false;
+	__atomic_store_n(&r->waiting, 1, __ATOMIC_SEQ_CST);
+	bool got;
+	// A wake left over from an earlier message ends one sleep early; the loop sleeps again.
+	while (!(got = t != __atomic_load_n(&r->head, __ATOMIC_SEQ_CST)) && xSemaphoreTake(r->wake, wait) == pdTRUE)
+		;
+	__atomic_store_n(&r->waiting, 0, __ATOMIC_SEQ_CST);
+	return got || t != __atomic_load_n(&r->head, __ATOMIC_SEQ_CST);
+}
+
 // Takes one message: its length, 0 when none came within the wait. A message longer than cap would stay at the head
 // for good, so a smaller buffer is refused outright.
 static int32_t ring_get(struct ring *r, uint8_t *out, size_t cap, uint32_t wait_ms)
 {
 	if (!r->slots || cap < s_worker_max)
 		return -1;
+	if (!ring_wait(r, wait_ms))
+		return 0;
 	uint32_t t = r->tail;
-	if (t == __atomic_load_n(&r->head, __ATOMIC_ACQUIRE)) {
-		TickType_t wait = ticks(wait_ms);
-		if (!wait)
-			return 0;
-		__atomic_store_n(&r->waiting, 1, __ATOMIC_SEQ_CST);
-		bool got;
-		// A wake left over from an earlier message ends one sleep early; the loop sleeps again.
-		while (!(got = t != __atomic_load_n(&r->head, __ATOMIC_SEQ_CST)) && xSemaphoreTake(r->wake, wait) == pdTRUE)
-			;
-		__atomic_store_n(&r->waiting, 0, __ATOMIC_SEQ_CST);
-		if (!got && t == __atomic_load_n(&r->head, __ATOMIC_SEQ_CST))
-			return 0;
-	}
 	uint32_t i = r->tail_slot;
 	size_t len = r->len[i];
 	memcpy(out, r->slots + (size_t)i * r->slot + r->lead, len);
@@ -134,15 +141,65 @@ static int32_t ring_get(struct ring *r, uint8_t *out, size_t cap, uint32_t wait_
 	return (int32_t)len;
 }
 
-int32_t shim_worker_send(uint32_t unused, const uint8_t *msg, size_t len)
+// Only the gateway calls these four functions. A reserved job slot is not published, so the worker cannot see a
+// partial job; a lent result keeps the output tail where it is, so the worker cannot write over it. Neither blocks
+// the other ring.
+static bool s_job_reserved, s_result_lent;
+
+// The next free job slot and its capacity, or NULL when the worker is `n` jobs behind or there is no worker.
+uint8_t *shim_worker_reserve(size_t *cap)
 {
-	(void)unused;
-	return ring_put(&s_to_worker, msg, len, 0);
+	struct ring *r = &s_to_worker;
+	*cap = 0;
+	if (s_job_reserved || !r->slots || r->head - __atomic_load_n(&r->tail, __ATOMIC_ACQUIRE) >= r->n)
+		return NULL;
+	s_job_reserved = true;
+	*cap = s_worker_max;
+	return r->slots + (size_t)r->head_slot * r->slot + r->lead;
 }
 
-int32_t shim_worker_recv(uint32_t wait_ms, uint8_t *out, size_t cap)
+// Publishes the reserved slot as a job of `len` bytes; 0 or a length that does not fit gives the slot back unused.
+void shim_worker_commit(size_t len)
 {
-	return ring_get(&s_from_worker, out, cap, wait_ms);
+	if (!s_job_reserved)
+		return;
+	s_job_reserved = false;
+	if (!len || len > s_worker_max)
+		return;
+	struct ring *r = &s_to_worker;
+	uint32_t i = r->head_slot;
+	r->len[i] = (uint16_t)len;
+	r->head_slot = i + 1 == r->n ? 0 : i + 1;
+	__atomic_store_n(&r->head, r->head + 1, __ATOMIC_SEQ_CST);
+	if (__atomic_load_n(&r->waiting, __ATOMIC_SEQ_CST))
+		xSemaphoreGive(r->wake);
+}
+
+// Lends the worker's oldest result where it lies: `*len` is the message's length and the returned pointer is `head`
+// bytes before it, for a caller that wants room in front. `head + s_worker_max` bytes from there are the caller's
+// until shim_worker_done; `*cap` is s_worker_max. NULL when nothing came within the wait.
+uint8_t *shim_worker_peek(uint32_t wait_ms, uint32_t head, size_t *len, size_t *cap)
+{
+	struct ring *r = &s_from_worker;
+	*len = *cap = 0;
+	if (s_result_lent || !r->slots || head > r->lead || !ring_wait(r, wait_ms))
+		return NULL;
+	s_result_lent = true;
+	uint32_t i = r->tail_slot;
+	*len = r->len[i];
+	*cap = s_worker_max;
+	return r->slots + (size_t)i * r->slot + r->lead - head;
+}
+
+void shim_worker_done(void)
+{
+	if (!s_result_lent)
+		return;
+	s_result_lent = false;
+	struct ring *r = &s_from_worker;
+	uint32_t i = r->tail_slot;
+	r->tail_slot = i + 1 == r->n ? 0 : i + 1;
+	__atomic_store_n(&r->tail, r->tail + 1, __ATOMIC_RELEASE);
 }
 
 int32_t shim_worker_take(uint32_t wait_ms, uint8_t *out, size_t cap)
@@ -165,7 +222,9 @@ static void worker_release_job(void)
 	struct ring *r = &s_to_worker;
 	uint32_t t = r->tail;
 	uint32_t i = r->tail_slot;
-	memset(r->slots + (size_t)i * r->slot + r->lead, 0, s_worker_max);
+	// The session key is in the job's header, which ends within the slot's first cache line (pipe.rs holds it to
+	// that). The packet after it is not wiped.
+	memset(r->slots + (size_t)i * r->slot, 0, 64);
 	r->tail_slot = i + 1 == r->n ? 0 : i + 1;
 	__atomic_store_n(&r->tail, t + 1, __ATOMIC_RELEASE);
 }

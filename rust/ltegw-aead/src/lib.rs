@@ -35,15 +35,6 @@ pub const TAG_LEN: usize = 16;
 /// RFC 8439 limit on the plaintext: 2^32 - 1 blocks of 64 bytes (the first block keys Poly1305).
 const MAX_LEN: u64 = ((1 << 32) - 1) * 64;
 
-/// Bytes of stack zeroed after each call. It must exceed the deepest stack that `seal_inner` /
-/// `open_inner` and their callees use, keystream source included (1264 bytes in the RISC-V
-/// firmware build).
-const SCRUB_LEN: usize = 1408;
-/// The same for a message that Poly1305 took four blocks at a time: the table of key multiples and what builds
-/// it lie on the stack as well.
-#[cfg(feature = "unaligned")]
-const SCRUB_WIDE: usize = 2304;
-
 /// out receives ciphertext followed by the 16-byte tag; returns its length (plain.len() + 16), None if out is too small.
 pub fn seal(
     key: &[u8; KEY_LEN],
@@ -82,7 +73,6 @@ pub fn seal_with<K: Keystream + ?Sized>(
     let (ct, rest) = out.split_at_mut_checked(plain.len())?;
     let (tag, _) = rest.split_first_chunk_mut::<TAG_LEN>()?;
     seal_inner(ks, key, nonce, aad, plain, ct, tag);
-    scrub(plain.len());
     Some(len)
 }
 
@@ -102,9 +92,7 @@ pub fn open_with<K: Keystream + ?Sized>(
     let (ct, tag) = sealed.split_at_checked(len)?;
     let tag: &[u8; TAG_LEN] = tag.try_into().ok()?;
     let pt = out.get_mut(..len)?;
-    let ok = open_inner(ks, key, nonce, aad, ct, tag, pt);
-    scrub(len);
-    ok.then_some(len)
+    open_inner(ks, key, nonce, aad, ct, tag, pt).then_some(len)
 }
 
 #[inline(never)]
@@ -146,33 +134,6 @@ fn open_inner<K: Keystream + ?Sized>(
     ok
 }
 
-/// Zeroes the stack below the caller, where `seal_inner` / `open_inner` and their callees had their
-/// frames and spills. One fill: the black box makes the compiler write the zeroes out, and on the gateway a fill
-/// of this size runs on the vector unit.
-#[inline(never)]
-fn scrub_stack() {
-    let z = [0u32; SCRUB_LEN / 4];
-    core::hint::black_box(&z);
-}
-
-/// Deeper, after a message long enough for four blocks at a time.
-#[cfg(feature = "unaligned")]
-#[inline(never)]
-fn scrub_wide() {
-    let z = [0u32; SCRUB_WIDE / 4];
-    core::hint::black_box(&z);
-}
-
-#[inline(always)]
-fn scrub(len: usize) {
-    #[cfg(feature = "unaligned")]
-    if len >= WIDE_MIN {
-        return scrub_wide();
-    }
-    let _ = len;
-    scrub_stack();
-}
-
 /// Key and nonce as little-endian words.
 struct Key {
     key: [u32; 8],
@@ -205,8 +166,6 @@ fn run<K: Keystream + ?Sized>(
     }
     #[cfg(feature = "unaligned")]
     if let Some(t) = whole(src, seal, &k, aad, input, output) {
-        k.key = [0; 8];
-        core::hint::black_box(&mut k);
         return t;
     }
     let total = input.len().div_ceil(BLOCK).saturating_add(1);
@@ -232,16 +191,10 @@ fn run<K: Keystream + ?Sized>(
             rest(seal, sel, s.next(), &mut p, ir, or);
         }
     }
-    s.wipe();
     let a = aad.len() as u64;
     let c = input.len() as u64;
     p.absorb([a as u32, (a >> 32) as u32, c as u32, (c >> 32) as u32]);
-    let t = p.finish([s0, s1, s2, s3]);
-
-    k.key = [0; 8];
-    p = Poly1305::default();
-    core::hint::black_box((&mut k, &mut p));
-    t
+    p.finish([s0, s1, s2, s3])
 }
 
 /// Bytes of keystream in a block.
@@ -298,8 +251,6 @@ fn blocks<K: Keystream + ?Sized>(
         }
         *o = w.0;
     }
-    w.0 = [0; BLOCK];
-    core::hint::black_box(&mut w);
     *poly = p;
 }
 
@@ -380,7 +331,6 @@ fn wide<K: Keystream + ?Sized>(
     let ct: &[u8] = if seal { output } else { input };
     let n = s.src().poly_chunks(&mut h, &t, ct).min(whole / BLOCK);
     p.set_h(h);
-    t.wipe();
     if let Some(left) = ct.get(n * BLOCK..whole) {
         for b in left.as_chunks::<16>().0 {
             p.absorb(words(b));
@@ -425,8 +375,6 @@ fn whole<K: Keystream + ?Sized>(
         &mut edge,
         true,
     ) {
-        edge = [Block::ZERO; 2];
-        core::hint::black_box(&mut edge);
         return None;
     }
     let [first, last] = &edge;
@@ -442,7 +390,6 @@ fn whole<K: Keystream + ?Sized>(
     let ct = ct.get(..len)?;
     let c = src.poly_chunks(&mut h, &t, ct).min(n);
     p.set_h(h);
-    t.wipe();
     for b in ct.get(c * BLOCK..n * BLOCK)?.as_chunks::<16>().0 {
         p.absorb(words(b));
     }
@@ -458,11 +405,7 @@ fn whole<K: Keystream + ?Sized>(
     let a = aad.len() as u64;
     let l = len as u64;
     p.absorb([a as u32, (a >> 32) as u32, l as u32, (l >> 32) as u32]);
-    let tag = p.finish([s0, s1, s2, s3]);
-    edge = [Block::ZERO; 2];
-    p = Poly1305::default();
-    core::hint::black_box((&mut edge, &mut p));
-    Some(tag)
+    Some(p.finish([s0, s1, s2, s3]))
 }
 
 /// Whole 64-byte blocks XORed with the keystream, a word at a time in place.
@@ -539,9 +482,5 @@ fn tail(seal: bool, k: &[u32; 4], input: &[u8], output: &mut [u8]) -> [u32; 4] {
             *b = x;
         }
     }
-    let c = words(&buf);
-    buf = [0; 16];
-    x = [0; 16];
-    core::hint::black_box((&mut buf, &mut x));
-    c
+    words(&buf)
 }

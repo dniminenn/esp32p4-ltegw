@@ -141,10 +141,4 @@ impl<'a, K: Keystream + ?Sized> Stream<'a, K> {
         self.left -= take;
         self.counter = self.counter.wrapping_add(take as u32);
     }
-
-    /// Zeroes the keystream still held.
-    pub(crate) fn wipe(&mut self) {
-        self.buf = [Block::ZERO; BATCH];
-        core::hint::black_box(&mut self.buf);
-    }
 }

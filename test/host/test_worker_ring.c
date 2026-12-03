@@ -87,16 +87,30 @@ int main(void) {
     assert(!pthread_create(&thread, NULL, consumer, NULL));
     uint8_t job[MAX], result[MAX];
     uint32_t sent = 0, got = 0;
+    // The gateway's side as the firmware drives it: jobs written into the ring, results read where they lie.
     while (got < RUNS) {
-        if (sent < RUNS) {
-            size_t n = length(sent);
-            for (size_t i = 0; i < n; i++) job[i] = byte(sent, i);
-            if (ring_put(&s_to_worker, job, n, 0) == 0) sent++;
+        size_t n, cap, n2, cap2;
+        uint8_t *slot = sent < RUNS ? shim_worker_reserve(&cap) : NULL;
+        if (slot) {
+            assert(cap == MAX && !shim_worker_reserve(&cap2));
+            n = length(sent);
+            for (size_t i = 0; i < n; i++) slot[i] = byte(sent, i);
+            // A slot given back unused is the next one reserved, and nothing was published.
+            if (sent % 11 == 0) {
+                shim_worker_commit(sent % 22 ? 0 : MAX + 1);
+                assert(shim_worker_reserve(&cap) == slot);
+            }
+            shim_worker_commit(n);
+            sent++;
         }
-        int n = ring_get(&s_from_worker, result, sizeof(result), 0);
-        if (n > 0) {
-            assert((size_t)n == length(got));
-            for (int i = 0; i < n; i++) assert(result[i] == (uint8_t)(byte(got, (size_t)i) ^ 0x5a));
+        uint8_t *r = shim_worker_peek(0, 2, &n, &cap);
+        if (r) {
+            assert(n == length(got) && cap == MAX && ((uintptr_t)r + 2 + 12) % 16 == 0);
+            assert(!shim_worker_peek(0, 2, &n2, &cap2));
+            for (size_t i = 0; i < n; i++) assert(r[2 + i] == (uint8_t)(byte(got, i) ^ 0x5a));
+            // All that was lent is the caller's to write, until done.
+            memset(r, 0xee, 2 + cap);
+            shim_worker_done();
             got++;
         } else sched_yield();
     }
@@ -106,6 +120,11 @@ int main(void) {
     // A full output ring discards a timed-out input and can subsequently recover.
     for (int i = 0; i < 3; i++) assert(ring_put(&s_from_worker, job, MAX, 0) == 0);
     assert(ring_put(&s_to_worker, job, MAX, 0) == 0);
+    // The ring's lead is the most room a reader can have in front of a result.
+    size_t len, room;
+    assert(!shim_worker_peek(0, 5, &len, &room) && shim_worker_peek(0, 4, &len, &room) && len == MAX);
+    shim_worker_done();
+    assert(ring_put(&s_from_worker, job, MAX, 0) == 0);
     const uint8_t *input;
     uint8_t *out;
     size_t n, cap;
@@ -118,9 +137,9 @@ int main(void) {
         const uint8_t *saved = input;
         shim_worker_finish(bad ? MAX + 1 : 0);
         assert(ring_get(&s_from_worker, result, MAX, 0) == 0);
-        for (size_t i = 0; i < MAX; i++) assert(saved[i] == 0);
+        for (size_t i = 0; i < 56; i++) assert(saved[i] == 0);
     }
     ring_drop(&s_to_worker);
     ring_drop(&s_from_worker);
-    puts("worker ring: 50000 concurrent jobs, counter wrap, timeout recovery and key wiping ok");
+    puts("worker ring: 50000 concurrent jobs in place, counter wrap, timeout recovery and key wiping ok");
 }

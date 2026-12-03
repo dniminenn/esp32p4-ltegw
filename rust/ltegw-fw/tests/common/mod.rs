@@ -387,6 +387,7 @@ pub struct SimWorker {
     /// Messages the gateway reads before any answer.
     pub inject: VecDeque<Vec<u8>>,
     held: VecDeque<Vec<u8>>,
+    lent: bool,
     queue: VecDeque<(u64, Vec<u8>)>,
     pub jobs: usize,
     pub answers: usize,
@@ -408,6 +409,7 @@ impl SimWorker {
             swap: false,
             inject: VecDeque::new(),
             held: VecDeque::new(),
+            lent: false,
             queue: VecDeque::new(),
             jobs: 0,
             answers: 0,
@@ -1013,29 +1015,34 @@ impl Platform for Board {
         w.depth = depth;
         w.started
     }
-    fn worker_send(&mut self, msg: &[u8]) -> bool {
+    fn worker_send(&mut self, fill: impl FnOnce(&mut [u8]) -> Option<usize>) -> bool {
         let now = self.now_us;
         let w = &mut self.worker;
-        assert!(msg.len() <= w.msg_max, "job message of {} bytes", msg.len());
         if !w.started || (w.silent && w.held.len() >= w.depth) || w.queue.len() >= 2 * w.depth {
             return false;
         }
+        let mut msg = vec![0u8; w.msg_max];
+        let Some(n) = fill(&mut msg).filter(|n| (1..=w.msg_max).contains(n)) else {
+            return false;
+        };
+        msg.truncate(n);
         w.jobs += 1;
-        w.seen.push(msg.to_vec());
+        w.seen.push(msg.clone());
         if w.silent {
-            w.held.push_back(msg.to_vec());
+            w.held.push_back(msg);
         } else {
-            w.answer(now, msg);
+            w.answer(now, &msg);
         }
         true
     }
-    fn worker_recv(&mut self, out: &mut [u8], wait_ms: u32) -> usize {
+    fn worker_recv<R>(
+        &mut self,
+        wait_ms: u32,
+        head: usize,
+        take: impl FnOnce(&mut Self, &mut [u8], usize) -> R,
+    ) -> Option<R> {
         let w = &mut self.worker;
-        assert!(
-            out.len() >= w.msg_max,
-            "result buffer of {} bytes",
-            out.len()
-        );
+        assert!(!w.lent, "a result asked for while another is on loan");
         if !w.silent {
             while let Some(j) = w.held.pop_front() {
                 w.answer(self.now_us, &j);
@@ -1053,13 +1060,21 @@ impl Platform for Board {
                     }
                     _ => {
                         self.now_us = end;
-                        return 0;
+                        return None;
                     }
                 }
             }
         };
-        out[..m.len()].copy_from_slice(&m);
-        m.len()
+        if m.is_empty() {
+            return None;
+        }
+        // As on the board: the message lies `head` bytes into a slot the caller may write all over.
+        let mut slot = vec![0u8; head + w.msg_max];
+        slot[head..head + m.len()].copy_from_slice(&m);
+        w.lent = true;
+        let r = take(self, &mut slot, m.len());
+        self.worker.lent = false;
+        Some(r)
     }
     fn worker_stack_free(&mut self) -> u32 {
         if self.worker.started { 4000 } else { 0 }

@@ -135,10 +135,15 @@ int32_t shim_adb_sign(uint32_t unused, uint8_t *buf, size_t cap);
 // each holding depth messages of up to msg_max bytes. Each ring has one writer and one reader; the shim only copies
 // bytes. shim_worker_start returns 0 once the task runs.
 int32_t shim_worker_start(uint32_t msg_max, uint32_t depth);
-// Gateway side: send never blocks (0, or -1 when there is no room); recv waits up to wait_ms and returns the
-// message's length or 0. cap must be at least msg_max.
-int32_t shim_worker_send(uint32_t unused, const uint8_t *msg, size_t len);
-int32_t shim_worker_recv(uint32_t wait_ms, uint8_t *out, size_t cap);
+// Gateway task only. reserve never blocks: the next job slot and its capacity (msg_max), or NULL when there is no
+// room; the slot is the caller's until commit, which publishes len bytes of it as a job (0 gives it back unused).
+uint8_t *shim_worker_reserve(size_t *cap);
+void shim_worker_commit(size_t len);
+// Gateway task only. peek waits up to wait_ms and lends the oldest result where it lies: *len is its length and the
+// returned pointer is head bytes before it, with head + *cap bytes (cap is msg_max) the caller's until done. NULL
+// when none came.
+uint8_t *shim_worker_peek(uint32_t wait_ms, uint32_t head, size_t *len, size_t *cap);
+void shim_worker_done(void);
 // Worker side: take waits up to wait_ms (UINT32_MAX for ever); give waits up to wait_ms for room, 0 or -1.
 int32_t shim_worker_take(uint32_t wait_ms, uint8_t *out, size_t cap);
 int32_t shim_worker_give(uint32_t wait_ms, const uint8_t *msg, size_t len);
