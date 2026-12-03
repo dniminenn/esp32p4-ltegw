@@ -230,16 +230,18 @@ Measured on a revision 1.3 board, ChaCha20-Poly1305 of a 1300-byte packet takes 
 
 ### Around the cipher
 
-A revision 1.3 board was measured with fixed-rate 1300-byte ICMP echo payloads through WireGuard to the phone's tether address. Every reply exercises decrypt and encrypt; the router's WireGuard receive counters verify delivery, rather than counting only packets encrypted by the board. Twenty-second runs of the final normal build measured:
+A revision 1.3 board was measured with fixed-rate 1300-byte ICMP echo payloads through WireGuard to the phone's tether address. Every reply exercises decrypt and encrypt; the router's WireGuard receive counters verify delivery, rather than counting only packets encrypted by the board. Twenty-second runs of this code, on an update that was tried and not confirmed, measured:
 
 | Offered payload, each direction | Delivered payload, each direction | Unanswered |
 |---|---|---|
-| 83.2 Mbit/s | 83.2 Mbit/s | 0% |
-| 85.8 Mbit/s | 85.789 Mbit/s | 0.013% |
-| 88.4 Mbit/s | 87.127 Mbit/s | 1.440% |
-| 91.0 Mbit/s | 87.304 Mbit/s | 4.061% |
+| 88.4 Mbit/s | 88.396 Mbit/s | 0.005% |
+| 88.6 Mbit/s | 88.582 Mbit/s | 0.029% |
+| 88.8 Mbit/s | 88.629 Mbit/s | 0.210% |
+| 91.0 Mbit/s | 88.652 Mbit/s | 2.580% |
 
-At the same 91.0 Mbit/s offered rate, the original confirmed firmware delivered 79.248 Mbit/s each way: a 10.2% improvement in delivered throughput. The nearly lossless result is 171.6 Mbit/s aggregate full duplex; **lossless port saturation has not been reached**. The final build had no transmit refusals or worker timeouts at these four rates. The larger receive/transmit rings, worker buffer leases and all cipher changes were exercised on unconfirmed OTA trials; the known-good image was preserved.
+The first row is 176.8 Mbit/s aggregate full duplex. Above it the limit seen was not the board: at every offered rate from 88.8 Mbit/s up, about 8,523 frames a second reached its MAC (frames answered plus frames the MAC counted as missed), which is 88.6 Mbit/s of payload, and the board answered them. Where the rest are lost between the router's port and the board's has not been established. The board refused 3 to 21 frames at its transmit ring in each run and had no worker timeouts.
+
+For comparison, measured the same way on the same day: the code before the gateway's side of the rings went in place and the per-packet wipes were dropped delivered 85.774 Mbit/s at 85.8 offered (0.030% unanswered), 87.127 at 88.4 (1.441%) and 87.342 at 91.0 (4.020%). The original firmware delivered 79.248 at 91.0.
 
 What was measured and done about it:
 
